@@ -218,6 +218,7 @@ dialog h2{font-size:22px;font-weight:800}
 .toggle input{width:22px;height:22px;accent-color:#9a5b14}
 dialog .orig{font-size:13px;color:var(--sec);padding:0 4px}
 dialog .three{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+dialog .three > [hidden] + .bigbtn{grid-column:1/-1}
 dialog .bigbtn{--dc:var(--tint)}
 .addstop{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:16px;border:1.5px dashed #c7c7cc;background:transparent;color:var(--tint);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .addstop svg{width:20px;height:20px}
