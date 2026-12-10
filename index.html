@@ -219,6 +219,18 @@ dialog h2{font-size:22px;font-weight:800}
 dialog .orig{font-size:13px;color:var(--sec);padding:0 4px}
 dialog .three{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 dialog .bigbtn{--dc:var(--tint)}
+.addstop{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:16px;border:1.5px dashed #c7c7cc;background:transparent;color:var(--tint);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.addstop svg{width:20px;height:20px}
+[hidden]{display:none!important}
+.dayhead{position:relative}
+.addtop{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--tint);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:2}
+.addtop svg{width:24px;height:24px}
+.gone{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--sec)}
+.gone b{color:var(--label);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.gone div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gone span{text-decoration:line-through;min-width:0}
+.bigbtn.danger{background:transparent;color:#d0342c;box-shadow:inset 0 0 0 1.5px #f2c4c0}
+.field select{border:0;outline:0;font:inherit;font-size:17px;background:transparent;padding:2px 0;color:var(--label)}
 .thumbs{flex:0 0 100%;padding-left:64px;margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
 .thumbs button{width:52px;height:52px;border-radius:10px;border:0;padding:0;overflow:hidden;background:var(--fill);cursor:pointer;font-size:11px;font-weight:700;color:var(--sec)}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
@@ -324,6 +336,7 @@ section[hidden]{display:none}
 <dialog id="editdlg" aria-labelledby="edittitle">
   <form method="dialog" id="editform">
     <h2 id="edittitle">Modifica tappa</h2>
+    <div class="field" id="f-dayrow" hidden><label for="f-day">Giorno</label><select id="f-day"></select></div>
     <div class="field"><label for="f-t">Orario</label><input id="f-t" autocomplete="off"></div>
     <div class="field"><label for="f-n">Nome</label><input id="f-n" autocomplete="off"></div>
     <div class="field"><label for="f-d">Nota</label><textarea id="f-d" rows="3"></textarea></div>
@@ -333,9 +346,11 @@ section[hidden]{display:none}
       <button class="bigbtn" type="button" id="f-reset">Ripristina originale</button>
       <button class="bigbtn fill" type="submit" id="f-save" value="save">Salva</button>
     </div>
+    <button class="bigbtn danger" type="button" id="f-del">Elimina tappa</button>
     <button class="bigbtn" type="submit" value="cancel" style="background:transparent;color:var(--sec)">Annulla</button>
   </form>
 </dialog>
+
 
 <dialog id="attdlg" aria-labelledby="atttitle">
   <form method="dialog">
@@ -498,6 +513,7 @@ const I = {
  check:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
  checkc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
  clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5 12.4 20a5 5 0 0 1-7.1-7.1l8.6-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.5a1.7 1.7 0 0 1-2.4-2.4l7.9-7.8"/></svg>',
  pencil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'
 };
@@ -510,10 +526,25 @@ let edits = load("varsavia-2026-modifiche", {});
 let posted = load("varsavia-2026-storie", {});
 
 DAYS.forEach(d => d.items.forEach(it => { if (it.id) it.key = d.id + "-" + it.id; }));
+/* Tappe aggiunte a mano: { ven:[{id,t,n,d}], ... } */
+let added = load("varsavia-2026-aggiunte", {});
+function placeCustom(d, it){
+  const st = times(it.t)[0];
+  if (st === undefined) { d.items.push(it); return; }
+  let at = -1;
+  d.items.forEach((x, i) => { if (x.sec) return; const xs = times((edits[x.key] || {}).t ?? x.t)[0]; if (xs !== undefined && xs <= st) at = i; });
+  if (at < 0) { const f = d.items.findIndex(y => !y.sec); d.items.splice(f < 0 ? d.items.length : f, 0, it); }
+  else d.items.splice(at + 1, 0, it);
+}
+function injectCustom(){
+  DAYS.forEach(d => { d.items = d.items.filter(it => !it.custom);
+    (added[d.id] || []).forEach(c => placeCustom(d, { ...c, custom:true, key:d.id + "-" + c.id, q:c.n + ", Warszawa" })); });
+}
 const view = it => { const e = edits[it.key] || {}; return { ...it, t: e.t ?? it.t, n: e.n ?? it.n, d: e.d ?? it.d, pending: e.pending ?? !!it.pending, edited: !!edits[it.key] }; };
 const isStop = it => !!it.id;
-const stopsOf = d => d.items.filter(isStop);
-const TOTAL = DAYS.reduce((a,d) => a + stopsOf(d).length, 0);
+const isGone = it => !!(edits[it.key] && edits[it.key].deleted);
+const stopsOf = d => d.items.filter(it => isStop(it) && !isGone(it));
+const total = () => DAYS.reduce((a,d) => a + stopsOf(d).length, 0);
 const doneCount = d => stopsOf(d).filter(it => done[it.key]).length;
 const murPending = () => view(DAYS[1].items.find(i => i.id === "murmur")).pending;
 
@@ -535,20 +566,20 @@ function walkKm(){ let km = 0;
     if (it.ll && prev && it.m && it.m.startsWith("A piedi")) km += hav(LL[prev], LL[it.ll]) * 1.3;
     if (it.ll) prev = it.ll; }); });
   return Math.round(km); }
-$("#summary").innerHTML = [[TOTAL,"tappe"],["≈ "+walkKm()+" km","a piedi"],["3 giorni","2 notti"],[6,"pasti"],[2,"musei"]].map(([v,l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+function renderSummary(){ $("#summary").innerHTML = [[total(),"tappe"],["≈ "+walkKm()+" km","a piedi"],["3 giorni","2 notti"],[6,"pasti"],[2,"musei"]].map(([v,l]) => `<div><b>${v}</b><span>${l}</span></div>`).join(""); }
 
 /* ---------- Giorni ---------- */
 let curDay = (() => { const i = DAYS.findIndex(d => d.date === warsawNow().date); return i >= 0 ? i : 0; })();
 
 function renderTabs(){
   $("#daytabs").innerHTML = DAYS.map((d,i) => `<button role="tab" style="--dc:${d.color}" aria-selected="${i===curDay}" data-day="${i}">${d.short}<small>${doneCount(d)}/${stopsOf(d).length} tappe</small></button>`).join("");
-  $("#livecount").textContent = `${DAYS.reduce((a,d)=>a+doneCount(d),0)} di ${TOTAL} tappe fatte`;
+  $("#livecount").textContent = `${DAYS.reduce((a,d)=>a+doneCount(d),0)} di ${total()} tappe fatte`;
 }
 
 /* Cosa succede adesso, nel giorno di oggi */
 function nowInfo(){
   const n = warsawNow(), d = DAYS.find(x => x.date === n.date); if (!d) return null;
-  const its = d.items.filter(it => !it.sec).map(view);
+  const its = d.items.filter(it => !it.sec && !isGone(it)).map(view);
   let ci = -1; its.forEach((it,i) => { const s = times(it.t)[0]; if (s !== undefined && s <= n.min) ci = i; });
   const next = its.slice(ci+1).find(isStop);
   const cur = ci >= 0 ? its[ci] : null;
@@ -594,7 +625,8 @@ function rowHtml(d, raw, curKey){
   const badges = [];
   if (it.pending) badges.push(`<span class="badge pending">Da confermare</span>`);
   else if (raw.pending) badges.push(`<span class="badge ok">${I.checkc}Confermato</span>`);
-  if (it.edited) badges.push(`<span class="badge mod">Modificata</span>`);
+  if (raw.custom) badges.push(`<span class="badge mod">Aggiunta da te</span>`);
+  else if (it.edited) badges.push(`<span class="badge mod">Modificata</span>`);
   return `<div class="row${isDone?" done":""}${it.key===curKey?" current":""}" id="row-${it.key}">
     <div class="tcol"><b>${esc(tt[0])}</b>${tt[1] ? `<small>– ${esc(tt[1])}</small>` : ""}</div>
     <div class="body">
@@ -626,6 +658,7 @@ function renderDay(){
   const info = nowInfo(), curKey = info && info.d === d && info.cur ? info.cur.key : null;
   let h = `<div class="dayhead" style="--dc:${d.color}">
     <img class="banner" src="${d.banner}" alt="${esc(d.bannerAlt)}">
+    <button class="addtop" type="button" data-add="${d.id}" aria-label="Aggiungi una tappa">${I.plus}</button>
     <div class="lbl">${esc(d.label.toUpperCase())}</div>
     <h2>${esc(d.title)}</h2>
     <p>${esc(d.intro)}</p>
@@ -636,14 +669,18 @@ function renderDay(){
   let open = false;
   d.items.forEach(it => {
     if (it.sec) { if (open) h += `</div></div>`; h += `<div class="group" style="--dc:${d.color}"><div class="ghead">${esc(it.sec)}</div><div class="list">`; open = true; return; }
+    if (isGone(it)) return;
     h += rowHtml(d, it, curKey);
   });
   if (open) h += `</div></div>`;
+  h += `<button class="addstop" type="button" data-add="${d.id}">${I.plus}Aggiungi una tappa a ${esc(d.short)}</button>`;
+  const gone = d.items.filter(it => isStop(it) && isGone(it));
+  if (gone.length) h += `<div class="gone"><b>Tappe eliminate</b>${gone.map(it => `<div><span>${esc(view(it).t)} · ${esc(view(it).n)}</span><button class="chip" type="button" data-restore="${it.key}">Ripristina</button></div>`).join("")}</div>`;
   if (d.id === "sab" && murPending()) h += `<p class="foot">* MUR MUR ore 13:00: orario richiesto al ristorante, in attesa di conferma.</p>`;
   if (d.footer) h += `<p class="foot">${esc(d.footer)}</p>`;
   $("#dayview").innerHTML = h;
 }
-function renderAll(){ renderTabs(); renderNow(); renderDay(); renderPoints(); renderMurNote(); }
+function renderAll(){ renderSummary(); renderTabs(); renderNow(); renderDay(); renderPoints(); renderMurNote(); }
 
 $("#daytabs").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (!b) return; curDay = +b.dataset.day; renderTabs(); renderDay(); });
 document.addEventListener("click", e => {
@@ -661,6 +698,10 @@ document.addEventListener("click", e => {
   if (bo) { boltSheet(bo.dataset.bolt); return; }
   const ed = e.target.closest("[data-edit]");
   if (ed) { openEdit(ed.dataset.edit); return; }
+  const ad = e.target.closest("[data-add]");
+  if (ad) { openNew(ad.dataset.add); return; }
+  const rs = e.target.closest("[data-restore]");
+  if (rs) { const k = rs.dataset.restore; if (edits[k]) { delete edits[k].deleted; if (!Object.keys(edits[k]).length) delete edits[k]; } store("varsavia-2026-modifiche", edits); renderAll(); return; }
   const at = e.target.closest("[data-att]");
   if (at) { openAtt(at.dataset.att); return; }
   const vw = e.target.closest("[data-view]");
@@ -732,15 +773,39 @@ loadAtt();
 /* ---------- Modifica tappa ---------- */
 let editing = null;
 function findRaw(key){ for (const d of DAYS) for (const it of d.items) if (it.key === key) return it; return null; }
+let creating = null;
+function openDlg(){ const dlg = $("#editdlg"); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open",""); }
+function closeDlg(){ const dlg = $("#editdlg"); dlg.close ? dlg.close() : dlg.removeAttribute("open"); }
+function openNew(dayId){
+  editing = null; creating = true;
+  $("#edittitle").textContent = "Nuova tappa";
+  $("#f-day").innerHTML = DAYS.map(d => `<option value="${d.id}"${d.id===dayId?" selected":""}>${esc(d.label)}</option>`).join("");
+  $("#f-dayrow").hidden = false; $("#f-t").value = ""; $("#f-n").value = ""; $("#f-d").value = ""; $("#f-p").checked = false;
+  $("#f-t").placeholder = "es. 16:00 oppure 16:00–17:00"; $("#f-n").placeholder = "es. Caffè da Wedel";
+  $("#f-orig").textContent = "Il posto si apre su Google Maps cercando il nome a Varsavia.";
+  $("#f-reset").hidden = true; $("#f-del").hidden = true; $("#f-save").textContent = "Aggiungi";
+  openDlg(); setTimeout(() => $("#f-n").focus(), 50);
+}
 function openEdit(key){
-  const raw = findRaw(key); if (!raw) return; editing = key; const v = view(raw);
+  const raw = findRaw(key); if (!raw) return; editing = key; creating = null; const v = view(raw);
+  $("#edittitle").textContent = "Modifica tappa"; $("#f-dayrow").hidden = true; $("#f-save").textContent = "Salva";
+  $("#f-t").placeholder = ""; $("#f-n").placeholder = "";
+  $("#f-reset").hidden = !!raw.custom; $("#f-del").hidden = false;
   $("#f-t").value = v.t; $("#f-n").value = v.n; $("#f-d").value = v.d || ""; $("#f-p").checked = v.pending;
-  $("#f-orig").textContent = "Dal PDF: " + raw.t + " · " + raw.n;
-  const dlg = $("#editdlg"); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+  $("#f-orig").textContent = raw.custom ? "Tappa aggiunta da te." : "Dal PDF: " + raw.t + " · " + raw.n;
+  openDlg();
 }
 $("#editform").addEventListener("submit", e => {
   const action = e.submitter ? e.submitter.value : "save";
-  if (action === "save" && editing) {
+  if (action === "save" && creating) {
+    const n = $("#f-n").value.trim();
+    if (!n) { e.preventDefault(); $("#f-n").focus(); return; }
+    const dayId = $("#f-day").value, c = { id:"u" + Date.now().toString(36), t:$("#f-t").value.trim(), n, d:$("#f-d").value.trim() };
+    if ($("#f-p").checked) c.pending = true;
+    (added[dayId] = added[dayId] || []).push(c); store("varsavia-2026-aggiunte", added);
+    injectCustom(); curDay = DAYS.findIndex(d => d.id === dayId); renderAll();
+    setTimeout(() => { const r = document.getElementById("row-" + dayId + "-" + c.id); if (r) r.scrollIntoView({ block:"center", behavior:"smooth" }); }, 80);
+  } else if (action === "save" && editing) {
     const raw = findRaw(editing), o = {};
     const t = $("#f-t").value.trim(), n = $("#f-n").value.trim(), d = $("#f-d").value.trim(), p = $("#f-p").checked;
     if (t && t !== raw.t) o.t = t; if (n && n !== raw.n) o.n = n; if (d !== (raw.d || "")) o.d = d; if (p !== !!raw.pending) o.pending = p;
@@ -748,6 +813,13 @@ $("#editform").addEventListener("submit", e => {
     store("varsavia-2026-modifiche", edits); renderAll();
   }
   if (!$("#editdlg").showModal) { e.preventDefault(); $("#editdlg").removeAttribute("open"); }
+});
+$("#f-del").addEventListener("click", () => {
+  if (!editing) return; const raw = findRaw(editing); if (!raw) return;
+  if (!confirm("Eliminare «" + view(raw).n + "»?" + (raw.custom ? "" : " Potrai ripristinarla in fondo al giorno."))) return;
+  if (raw.custom) { const dId = editing.split("-")[0]; added[dId] = (added[dId] || []).filter(c => dId + "-" + c.id !== editing); store("varsavia-2026-aggiunte", added); delete edits[editing]; delete done[editing]; store("varsavia-2026-spunte-v2", done); injectCustom(); }
+  else edits[editing] = { ...(edits[editing] || {}), deleted:true };
+  store("varsavia-2026-modifiche", edits); closeDlg(); renderAll();
 });
 $("#f-reset").addEventListener("click", () => { if (!editing) return; delete edits[editing]; store("varsavia-2026-modifiche", edits); const dlg = $("#editdlg"); dlg.close ? dlg.close() : dlg.removeAttribute("open"); renderAll(); });
 
@@ -907,7 +979,7 @@ function show(sec){
 }
 document.querySelector("nav.bottom").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.sec); });
 
-renderFilters(); renderAll(); renderStories();
+injectCustom(); renderFilters(); renderAll(); renderStories();
 const start = location.hash.slice(1);
 show(["giorni","mappa","storie"].includes(start) ? start : "giorni");
 setInterval(() => { if (!$("#sec-giorni").hidden) { renderNow(); renderDay(); } }, 60000);
