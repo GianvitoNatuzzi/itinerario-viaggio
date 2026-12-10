@@ -24,3 +24,6 @@ dist/
 
 # Log
 *.log
+
+# Materiale privato (PDF originale, note con voli e hotel): resta solo in locale
+docs/

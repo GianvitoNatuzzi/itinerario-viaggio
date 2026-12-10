@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#faf7f2">
+<title>Varsavia · 11 – 13 dicembre 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  color-scheme: light only;
+  --bg:#faf7f2; --card:#ffffff; --warm:#f3ede3; --text:#2e2a26; --muted:#7a7268; --border:#e6ded2;
+  --accent:#5f7263; --accent-dark:#42544a; --on-accent:#ffffff;
+  --d1:#b0704f; --d2:#5b7186; --d3:#7d5a6e;
+  --serif:"Playfair Display", Georgia, "Times New Roman", serif;
+  --sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:768px;margin:0 auto;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.pad{padding:0 16px}
+h1,h2,h3{font-family:var(--serif);margin:0;font-weight:600}
+.small{font-size:12px}
+.muted{color:var(--muted)}
+
+/* Copertina */
+.cover{position:relative;height:62vh;max-height:540px;min-height:340px;overflow:hidden;background:#1d1b19}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,16,.15) 0%,rgba(20,18,16,.25) 40%,rgba(20,18,16,.78) 100%)}
+.cover-inner{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:24px 20px 28px;color:#fff}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;opacity:.92}
+.cover h1{font-size:48px;line-height:1.05;margin:10px 0 6px;color:#fff;font-weight:700}
+.cover .sub{font-size:16px;opacity:.95}
+.pill-live{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:14px;font-weight:600}
+.pill-live svg{width:18px;height:18px}
+
+/* Riepilogo */
+.summary{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 16px 0;padding:14px 10px;background:var(--card);border:1px solid var(--border);border-radius:24px}
+.summary div{text-align:center;min-width:0}
+.summary b{display:block;font-family:var(--serif);font-size:20px;font-weight:600}
+.summary span{font-size:12px;color:var(--muted)}
+
+/* Schede giorno */
+.daytabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 16px 0}
+.daytab{appearance:none;border:1px solid var(--border);background:var(--card);border-radius:24px;padding:12px 8px;text-align:center;cursor:pointer;color:var(--text);font:inherit;min-width:0}
+.daytab .n{display:block;font-family:var(--serif);font-size:16px;font-weight:600}
+.daytab .c{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.daytab[aria-selected="true"]{border:2px solid var(--dc);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--dc) 18%,transparent);padding:11px 7px}
+.daytab[aria-selected="true"] .n{color:var(--dc)}
+
+.dayhead{margin:20px 16px 0}
+.banner{width:100%;height:176px;object-fit:cover;border-radius:24px;background:var(--warm)}
+@media (min-width:640px){.banner{height:224px}}
+.dayhead .lbl{margin-top:16px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--dc)}
+.dayhead h2{font-size:30px;line-height:1.15;margin-top:4px}
+.dayhead p{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.now{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:6px 12px;border-radius:999px;background:var(--dc);color:#fff;font-size:14px;font-weight:600}
+.now::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+.list{margin:16px 16px 0;display:flex;flex-direction:column;gap:12px}
+.note{display:flex;gap:12px;padding:6px 8px 6px 18px;font-size:14px;color:var(--muted)}
+.note b{color:var(--text);font-weight:600;white-space:nowrap}
+.stop{display:flex;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:16px}
+.check{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:2px solid var(--border);background:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.check svg{width:22px;height:22px;opacity:0}
+.stop.done .check{background:var(--dc);border-color:var(--dc)}
+.stop.done .check svg{opacity:1}
+.stop .body{flex:1;min-width:0}
+.time{font-size:14px;font-weight:600;color:var(--dc)}
+.stop h3{font-size:20px;line-height:1.25;margin:2px 0 4px;overflow-wrap:anywhere}
+.stop.done h3{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--muted)}
+.desc{font-size:14px;color:var(--muted);margin:0}
+.move{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:4px 10px;border-radius:999px;background:var(--warm);font-size:12px;color:var(--text);max-width:100%}
+.move svg{flex:0 0 14px;width:14px;height:14px}
+.flag{margin-top:10px;padding:10px 12px;border-radius:16px;background:var(--warm);font-size:14px}
+.flag b{color:var(--d1)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;border:1.5px solid var(--border);background:#fff;color:var(--text);white-space:nowrap}
+.btn.fill{background:var(--dc);border-color:var(--dc);color:#fff}
+.warnbox{margin:12px 16px 0;padding:14px 16px;border-radius:24px;background:color-mix(in srgb,var(--d1) 10%,#fff);border:1px solid color-mix(in srgb,var(--d1) 45%,#fff);font-size:14px}
+.warnbox strong{display:block;color:var(--d1);margin-bottom:4px}
+.foot{margin:16px 16px 0;padding:14px 16px;border-radius:24px;background:var(--warm);font-size:14px;color:var(--muted)}
+
+/* Sezioni */
+.sec-head{margin:24px 16px 0}
+.sec-head h2{font-size:30px;line-height:1.15}
+.sec-head p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+#map,#mapfallback{margin:16px 16px 0;height:380px;border-radius:24px;border:1px solid var(--border);overflow:hidden;background:var(--warm)}
+#mapfallback{display:none}
+#mapfallback svg{width:100%;height:100%;display:block}
+.mapcap{margin:6px 20px 0;font-size:12px;color:var(--muted)}
+.pin{width:28px;height:28px;border-radius:50%;background:var(--accent);border:2px solid #fff;color:#fff;font:700 12px/24px var(--sans);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.pin.sel{width:34px;height:34px;line-height:30px;background:var(--d1);font-size:14px}
+.leaflet-div-icon{background:none;border:none}
+.popcard{margin:12px 16px 0;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:24px;display:none}
+.popcard b{font-family:var(--serif);font-size:20px;font-weight:600}
+.points{margin:12px 16px 0;background:var(--card);border:1px solid var(--border);border-radius:24px;overflow:hidden}
+.pt{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;border-top:1px solid var(--border);cursor:pointer}
+.pt:first-child{border-top:none}
+.pt.sel{background:var(--warm)}
+.pt .num{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.pt.sel .num{background:var(--d1)}
+.pt .nm{flex:1;min-width:0;font-size:14px;font-weight:600}
+.pt .wh{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.pt .btn{min-height:34px;padding:4px 12px;font-size:12px;border-color:var(--accent);color:var(--accent-dark)}
+
+.howto{margin:16px 16px 0;padding:16px;border-radius:24px;background:var(--warm);border:1px solid var(--border);font-size:14px}
+.howto strong{display:block;font-family:var(--serif);font-size:20px;font-weight:600;margin-bottom:4px}
+.story{margin:12px 16px 0;background:var(--card);border:1px solid var(--border);border-radius:28px;overflow:hidden}
+.story img{width:100%;height:auto;background:#2b2826}
+.story .sb{padding:14px 16px 16px}
+.story .lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.story h3{font-size:20px;line-height:1.25;margin:4px 0 8px}
+.story p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.story p b{color:var(--text);font-weight:600}
+
+/* Navigazione */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom .in{max-width:768px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav.bottom button{appearance:none;border:0;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--muted);padding:10px 0 12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav.bottom button svg{width:24px;height:24px}
+nav.bottom button[aria-current="page"]{color:var(--accent-dark)}
+section[hidden]{display:none}
+@media (max-width:380px){.summary{grid-template-columns:repeat(3,1fr)}.cover h1{font-size:44px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="sec-giorni">
+  <header class="cover">
+    <img src="img/copertina.jpg" alt="Varsavia di sera, con la neve sui tetti e le luci di Natale">
+    <div class="cover-inner">
+      <div class="kicker">POLONIA · DICEMBRE · NATALE</div>
+      <h1>Varsavia</h1>
+      <div class="sub">11 – 13 dicembre 2026 · il nostro weekend</div>
+      <div class="pill-live" aria-live="polite">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
+        <span id="livecount">0 di 0 tappe fatte</span>
+      </div>
+    </div>
+  </header>
+  <div class="summary" id="summary"></div>
+  <div class="daytabs" role="tablist" id="daytabs"></div>
+  <div id="dayview"></div>
+</section>
+
+<section id="sec-mappa" hidden>
+  <div class="sec-head">
+    <h2>La mappa del viaggio</h2>
+    <p>Tutti i punti che visiterai, numerati in ordine di visita. Tocca un numero nell'elenco per vederlo sulla mappa.</p>
+  </div>
+  <div id="map" role="region" aria-label="Mappa interattiva"></div>
+  <div id="mapfallback" role="img" aria-label="Mappa statica dei 26 punti"></div>
+  <div class="mapcap" id="mapcap">Mappa © contributori di <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+  <div class="popcard" id="popcard" aria-live="polite"></div>
+  <div class="points" id="points"></div>
+  <p class="mapcap" style="margin-bottom:8px">* MUR MUR alle 13:00: orario richiesto al ristorante, in attesa di conferma.</p>
+</section>
+
+<section id="sec-storie" hidden>
+  <div class="sec-head">
+    <h2>Le scritte per le storie</h2>
+    <p>Le tue 10 scritte bianche, abbinate ai momenti del viaggio — con l'esempio della foto da scattare.</p>
+  </div>
+  <div class="howto"><strong>Come usarle</strong>Sono bianche: spariscono sulla neve e sul cielo chiaro. Mettile solo su foto con lo sfondo scuro — sera, luci di Natale, tavoli di legno, cappotto scuro — oppure aggiungi una leggera ombra dietro la scritta su Instagram. Una sola scritta per storia, al centro o in basso, senza coprire volti e piatti. Scatta in verticale 9:16 e lascia lo spazio libero dove andrà la scritta.</div>
+  <div id="stories"></div>
+  <p class="foot">Ultima storia di venerdì: riusa «postcard from WARSAW» come copertina dell'highlight «WARSAW ❄️».</p>
+</section>
+
+</div>
+
+<nav class="bottom" aria-label="Sezioni">
+  <div class="in">
+    <button data-sec="giorni" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Giorni</button>
+    <button data-sec="mappa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Mappa</button>
+    <button data-sec="storie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18.5h4"/><path d="m12 7 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 13.2 9.5 14.6l.6-2.8L8 9.9l2.8-.3z"/></svg>Storie</button>
+  </div>
+</nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+"use strict";
+/* ---------- Dati: SOLO dal PDF "Itinerario di Varsavia 11–13 dicembre 2026" ---------- */
+/* Coordinate ricavate da OpenStreetMap (Nominatim) a partire da nomi e indirizzi del PDF. */
+const LL = {
+  waw:[52.16307,20.97081], hotel:[52.22667,21.04186], castello:[52.24790,21.01528], zamkowy:[52.24787,21.01374],
+  cattedrale:[52.24888,21.01367], campana:[52.24931,21.01402], rynek:[52.24977,21.01252], gosciniec:[52.24899,21.00925],
+  krasinskich:[52.24937,21.00582], barbakan:[52.25059,21.01002], nowemiasto:[52.25304,21.00836], bulwary:[52.24030,21.03264],
+  fontanny:[52.25397,21.01128], krakowskie:[52.23954,21.01702], nowyswiat:[52.23483,21.01866], trzechkrzyzy:[52.22975,21.02211],
+  defilad:[52.23176,21.00578], swietokrzyski:[52.23382,21.00472], loulou:[52.22682,20.97968], politechnika:[52.22046,21.01080],
+  koszyki:[52.22222,21.01102], brokla:[52.23332,21.01343], pkin:[52.23177,21.00580], zlote:[52.23007,21.00244],
+  murmur:[52.22882,20.99773], highline:[52.22883,21.00005], browary:[52.23501,20.98786], norblin:[52.23228,20.99083],
+  amar:[52.23182,20.99103], lazienki:[52.21262,21.03395], palac:[52.21506,21.03581], bambino:[52.22679,21.01756],
+  zapiecek:[52.23180,21.01963]
+};
+const WALK = "A piedi";
+const DAYS = [
+ { id:"ven", date:"2026-12-11", tab:"Venerdì 11", label:"Giorno 1 · Venerdì 11 dicembre", color:"#b0704f", banner:"img/giorno-1.jpg",
+   bannerAlt:"Il Castello Reale e la Colonna di Sigismondo",
+   title:"Centro storico, luoghi iconici e Natale", intro:"Dal Castello alla Città Vecchia, poi luminarie e mercatini.",
+   items:[
+    {t:"08:15", n:"Arrivo a WAW", d:"Ritiro bagagli, poi Bolt in hotel", ll:"waw"},
+    {t:"09:15", n:"Hotel ibis budget", d:"Deposito zaini alla reception", m:"Bolt dall'aeroporto", ll:"hotel"},
+    {t:"10:15–11:15", n:"Castello Reale", d:"Interni: sale reali e Sala del Trono · aperto 10:00–17:00", m:"Bolt verso il centro alle 09:40 · scendete a Plac Zamkowy", ll:"castello"},
+    {t:"11:15–11:30", n:"Plac Zamkowy e Colonna di Sigismondo", d:"Foto con il Castello e l'albero di Natale", m:WALK, ll:"zamkowy"},
+    {t:"11:30–11:45", n:"Cattedrale di San Giovanni", d:"Chiesa gotica nel centro storico", m:WALK, ll:"cattedrale"},
+    {t:"11:45–12:00", n:"Campana dei Desideri – Kanonia", d:"Girale intorno 3 volte, esprimi un desiderio", m:WALK, ll:"campana"},
+    {t:"12:00–12:30", n:"Rynek Starego Miasta", d:"Piazza medievale, case colorate e Sirena di Varsavia", m:WALK, ll:"rynek"},
+    {t:"12:30–13:30", n:"Gościniec Polskie Pierogi – Podwale 19", d:"Pranzo: pierogi, żurek e piatti tradizionali", m:WALK, ll:"gosciniec"},
+    {t:"13:30–13:50", n:"Plac Krasińskich e Monumento all'Insurrezione", d:"Monumento alla rivolta di Varsavia del 1944", m:WALK, ll:"krasinskich"},
+    {t:"13:50–14:15", n:"Barbacane e mura medievali", d:"Porta fortificata e resti delle mura", m:WALK, ll:"barbakan"},
+    {t:"14:15–14:45", n:"Via Freta e Rynek Nowego Miasta", d:"Passeggiata nella Città Nuova", m:WALK, ll:"nowemiasto"},
+    {t:"14:45–15:40", n:"Lungofiume della Vistola", d:"Passeggiata panoramica e foto sul fiume", m:WALK, ll:"bulwary"},
+    {t:"16:00–16:15", n:"Multimedia Fountain Park", d:"Spettacolo di luci e musica · anche 17:00, 18:00, 19:00, 20:00", m:WALK, ll:"fontanny"},
+    {t:"16:35–17:05", n:"Krakowskie Przedmieście", d:"Strada Reale e decorazioni natalizie", m:WALK, ll:"krakowskie"},
+    {t:"17:05–17:30", n:"Nowy Świat", d:"Via elegante, negozi, caffè e luminarie", m:WALK, ll:"nowyswiat"},
+    {t:"17:30–17:45", n:"Plac Trzech Krzyży", d:"Piazza delle Tre Croci e chiesa di Sant'Alessandro", m:WALK, ll:"trzechkrzyzy"},
+    {t:"17:45–18:35", n:"Mercatino di Natale – Plac Defilad", d:"Bancarelle e bevande calde · aperto 11:00–22:00", m:WALK, ll:"defilad"},
+    {t:"18:35–18:50", n:"Park Świętokrzyski", d:"Giardino di installazioni luminose, vicino al mercatino", m:WALK, ll:"swietokrzyski"},
+    {t:"19:30", n:"Cena LOU LOU, Kolejowa 43A", d:"Cena sponsorizzata · dite il vostro nome all'arrivo", m:"Bolt verso il ristorante, 18:50–19:20", ll:"loulou"},
+    {note:true, t:"21:30 circa", n:"Rientro in hotel in Bolt"}
+   ],
+   footer:"Meteo: freddo, possibili nevicate, temperature intorno o sotto lo zero. Cappotto caldo, guanti, sciarpa e scarpe impermeabili con suola antiscivolo."
+ },
+ { id:"sab", date:"2026-12-12", tab:"Sabato 12", label:"Giorno 2 · Sabato 12 dicembre", color:"#5b7186", banner:"img/giorno-2.jpg",
+   bannerAlt:"Lo skyline di Varsavia con il Palazzo della Cultura al tramonto",
+   title:"Politecnico, architettura e skyline", intro:"Mattina al Politecnico e a Hala Koszyki, pranzo da MUR MUR, terrazza Highline.",
+   items:[
+    {note:true, t:"08:00–08:40", n:"Colazione in hotel"},
+    {t:"09:00–09:40", n:"Politecnico di Varsavia", d:"Facciata monumentale e foto · gli interni vanno verificati sul posto", m:"Bolt verso il Politecnico, 08:40–09:00", ll:"politechnika"},
+    {t:"09:45–10:15", n:"Hala Koszyki", d:"Mercato coperto, giro e foto degli interni", m:WALK, ll:"koszyki"},
+    {t:"10:30–10:50", n:"Kazimierza Brokla", d:"Spot fotografico con il Palazzo della Cultura sullo sfondo", m:"Bolt verso il Palazzo della Cultura, 10:15–10:30", ll:"brokla"},
+    {t:"10:50–11:05", n:"Palazzo della Cultura e della Scienza", d:"Foto esterne e della piazza", m:WALK, ll:"pkin"},
+    {t:"11:05–11:20", n:"Złote Tarasy", d:"Centro commerciale, copertura in vetro ondulata", m:WALK, ll:"zlote"},
+    {t:"11:20–12:00", n:"Żabka e tempo libero", d:"Snack polacchi: kabanosy, Prince Polo, Tymbark, pączek", m:WALK},
+    {t:"12:00–12:50", n:"Passeggiata su Chmielna", d:"Negozi e foto, verso il ristorante", m:WALK, q:"Chmielna, Warszawa"},
+    {t:"13:00–14:00", n:"Pranzo MUR MUR, Chmielna 108 *", d:"Pranzo sponsorizzato · tavolo vicino alla finestra, se possibile", m:WALK, ll:"murmur", murmur:true},
+    {t:"14:15–15:30", n:"Highline Warsaw, Chmielna 69", d:"Terrazza al 53° piano, vista a 360° · biglietti già comprati", m:"A piedi · uscita da MUR MUR alle 14:10, 3 minuti (180 m)", ll:"highline"},
+    {t:"15:45–16:15", n:"Browary Warszawskie", d:"Ex birrificio: locali e architettura industriale", m:WALK, ll:"browary"},
+    {t:"16:30–19:45", n:"Fabryka Norblina", d:"Ex fabbrica: negozi, locali e aree gastronomiche", m:WALK, ll:"norblin"},
+    {t:"20:30", n:"Cena Amar Beirut, Żelazna 51/53", d:"Cena sponsorizzata · nello stesso complesso di Norblina", m:WALK, ll:"amar"},
+    {note:true, t:"22:30 circa", n:"Bolt per rientrare in hotel"}
+   ],
+   warn:"MUR MUR e Highline distano solo 180 m, 3 minuti a piedi: non serve Bolt tra pranzo e terrazza. Uscite da MUR MUR entro le 14:10: i biglietti Highline sono per le 14:15 e bisogna essere puntuali. Il tramonto è intorno alle 15:22, quindi alle 14:15 c'è ancora luce.",
+   footer:"* MUR MUR ore 13:00: orario richiesto al ristorante, in attesa di conferma. Alle 12:20 era ancora colazione: il menù leggero parte dalle 12:00, quello principale dalle 13:15."
+ },
+ { id:"dom", date:"2026-12-13", tab:"Domenica 13", label:"Giorno 3 · Domenica 13 dicembre", color:"#7d5a6e", banner:"img/giorno-3.jpg",
+   bannerAlt:"Il Palazzo sull'Isola nel parco Łazienki",
+   title:"Parco reale, cucina polacca e rientro", intro:"Łazienki al mattino, due esperienze polacche a pranzo, volo nel pomeriggio.",
+   items:[
+    {note:true, t:"08:00–08:45", n:"Colazione in hotel"},
+    {note:true, t:"08:45–09:00", n:"Check-out · portate gli zaini con voi, se possibile"},
+    {t:"09:20–10:00", n:"Łazienki Królewskie", d:"Laghetti, ponticelli, giardini, statue e scoiattoli", m:"Bolt verso il parco, 09:00–09:20", ll:"lazienki"},
+    {t:"10:00–11:00", n:"Pałac na Wyspie – Palazzo sull'Isola", d:"Palazzo neoclassico sul lago · aperto 10:00–16:00", m:WALK, ll:"palac"},
+    {note:true, t:"11:00–11:30", n:"Ultima passeggiata nel parco · uscita verso Bar Bambino"},
+    {t:"11:45–12:20", n:"Bar Bambino – Hoża 19", d:"Bar mleczny: zuppa, piatto tipico o pierogi · 09:00–18:00", m:"Bolt verso Bar Bambino, 11:30–11:45", ll:"bambino"},
+    {t:"12:35–13:20", n:"Zapiecek – Aleje Jerozolimskie 28", d:"Pierogi ruskie, di carne o fritti · condividete una porzione", m:WALK, ll:"zapiecek"},
+    {note:true, t:"13:20–13:45", n:"Passeggiata e recupero zaini, se lasciati in deposito"},
+    {t:"14:15–14:30", n:"Arrivo all'aeroporto Chopin (WAW)", d:"Margine per check-in e controlli · volo Wizz Air W61339 per Bari alle 17:30, arrivo 19:35", m:"Bolt verso l'aeroporto Chopin, 13:45–14:15", ll:"waw"}
+   ]
+ }
+];
+const POINTS = [
+ [1,"Aeroporto Chopin (WAW)","waw","Ven 08:15 · Dom 17:30"],[2,"Hotel ibis budget","hotel","Ven 09:15"],
+ [3,"Castello Reale e Plac Zamkowy","castello","Ven 10:15"],[4,"Cattedrale e Campana dei Desideri","cattedrale","Ven 11:30"],
+ [5,"Rynek Starego Miasta","rynek","Ven 12:00"],[6,"Gościniec (Podwale 19)","gosciniec","Ven 12:30"],
+ [7,"Plac Krasińskich","krasinskich","Ven 13:30"],[8,"Barbacane e mura","barbakan","Ven 13:50"],
+ [9,"Rynek Nowego Miasta","nowemiasto","Ven 14:15"],[10,"Lungofiume della Vistola","bulwary","Ven 14:45"],
+ [11,"Parco delle Fontane","fontanny","Ven 16:00"],[12,"Krakowskie Przedmieście","krakowskie","Ven 16:35"],
+ [13,"Nowy Świat","nowyswiat","Ven 17:05"],[14,"Plac Trzech Krzyży","trzechkrzyzy","Ven 17:30"],
+ [15,"Palazzo della Cultura e Plac Defilad","pkin","Ven 17:45 · Sab 10:30"],[16,"LOU LOU eatery","loulou","Ven 19:30"],
+ [17,"Politecnico","politechnika","Sab 09:00"],[18,"Hala Koszyki","koszyki","Sab 09:45"],
+ [19,"Złote Tarasy","zlote","Sab 11:05"],[20,"MUR MUR","murmur","Sab 13:00 *"],
+ [21,"Highline Warsaw","highline","Sab 14:15"],[22,"Browary Warszawskie","browary","Sab 15:45"],
+ [23,"Fabryka Norblina e Amar Beirut","norblin","Sab 16:30 · 20:30"],[24,"Łazienki, Palazzo sull'Isola","palac","Dom 09:20"],
+ [25,"Bar Bambino","bambino","Dom 11:45"],[26,"Zapiecek","zapiecek","Dom 12:35"]
+];
+const STORIES = [
+ {img:1, alt:"just landed in", day:"Venerdì 11 · arrivo", c:"#b0704f", title:"Appena arrivate, in aeroporto o in aereo.", shot:"finestrino dell'aereo, corridoio dell'aeroporto o valigia in mano — sfondo scuro, sedili o vetri.", tip:"Mettila in basso: lascia libero il centro della foto."},
+ {img:2, alt:"postcard from WARSAW", day:"Venerdì 11 · mattina", c:"#b0704f", title:"Plac Zamkowy e Castello Reale, 10:15–11:30.", shot:"la piazza con l'albero di Natale e la Colonna di Sigismondo, inquadra dal basso con il Castello dietro.", tip:"Luce del giorno: va bene anche su foto chiare, ma meglio con il Castello scuro sullo sfondo."},
+ {img:3, alt:"Scritta per le luminarie e il mercatino di Natale", day:"Venerdì 11 · sera", c:"#b0704f", title:"Luminarie e mercatino di Natale, 17:45–18:35.", shot:"le bancarelle e le luci di Plac Defilad di sera, con le decorazioni alle spalle.", tip:"Foto di sera: è qui che la scritta bianca si legge meglio."},
+ {img:4, alt:"Scritta per la cena da LOU LOU", day:"Venerdì 11 · cena", c:"#b0704f", title:"Cena da LOU LOU, Kolejowa 43A, 19:30.", shot:"il tavolo apparecchiato e i piatti, con le luci calde del locale sullo sfondo.", tip:"Non coprire i piatti: metti la scritta in alto, sopra il tavolo."},
+ {img:5, alt:"cheers to tonight", day:"Venerdì 11 · cena", c:"#b0704f", title:"Brindisi da LOU LOU, dopo cena.", shot:"i bicchieri alzati, con il locale scuro dietro e le luci sfocate.", tip:"Un brindisi, una storia: tieni la scritta bassa, sotto i bicchieri."},
+ {img:6, alt:"Scritta per il Politecnico e Hala Koszyki", day:"Sabato 12 · mattina", c:"#5b7186", title:"Politecnico e Hala Koszyki, 09:00–10:15.", shot:"la facciata del Politecnico o gli interni di Hala Koszyki, con le arcate e le luci calde.", tip:"Mattina luminosa: scegli uno sfondo scuro, come la facciata o un angolo in ombra."},
+ {img:7, alt:"A postcard from Winter", day:"Sabato 12 · mattina", c:"#5b7186", title:"Palazzo della Cultura, 10:30–11:05.", shot:"il Palazzo sullo sfondo da Kazimierza Brokla, con il cielo o la facciata scura dietro la scritta.", tip:"Il francobollo con il Palazzo sta bene in un angolo: non metterlo al centro della foto."},
+ {img:8, alt:"a table for two", day:"Sabato 12 · pranzo", c:"#5b7186", title:"Pranzo da MUR MUR, Chmielna 108, 13:00 *.", shot:"i piatti appena serviti, tavolo vicino alla finestra, con l'atmosfera del locale.", tip:"Per MUR MUR: foto luminose, non troppo scure, piatti subito dopo che arrivano — come ti hanno chiesto loro."},
+ {img:9, alt:"Scritta per la cena da Amar Beirut", day:"Sabato 12 · cena", c:"#5b7186", title:"Cena da Amar Beirut, Żelazna 51/53, 20:30.", shot:"i piatti libanesi sul tavolo di legno scuro, con le luci calde del locale.", tip:"Il legno scuro è lo sfondo perfetto per questa scritta bianca."},
+ {img:10, alt:"Winter WONDERLAND", day:"Domenica 13 · mattina", c:"#7d5a6e", title:"Łazienki Królewskie con la neve, 09:20–11:00.", shot:"il Palazzo sull'Isola sul lago, con gli alberi e la neve — ma la scritta va sulla parte scura della foto.", tip:"Sulla neve sparisce: mettila sugli alberi scuri o aggiungi un'ombra dietro la scritta su Instagram."}
+];
+
+/* ---------- Utilità ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mapsUrl = it => it.ll ? `https://www.google.com/maps/search/?api=1&query=${LL[it.ll].join(",")}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.q)}`;
+const dirUrl  = it => it.ll ? `https://www.google.com/maps/dir/?api=1&destination=${LL[it.ll].join(",")}&travelmode=walking` : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(it.q)}&travelmode=walking`;
+const ICON_CAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="16" r="1"/><circle cx="16.5" cy="16" r="1"/></svg>';
+const ICON_WALK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m9 21 2-6 3 3v3M7 12l3-4 4 1 2 3M10 8l1 7"/></svg>';
+const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+DAYS.forEach(d => d.items.forEach((it,i) => { it.key = d.id+"-"+i; }));
+const stopsOf = d => d.items.filter(it => !it.note);
+const TOTAL = DAYS.reduce((a,d) => a + stopsOf(d).length, 0);
+
+/* Spunte: solo nel browser di chi guarda */
+const STORE = "varsavia-2026-spunte";
+let done = {};
+try { done = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch(e) { done = {}; }
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(done)); } catch(e) {} };
+const doneCount = d => stopsOf(d).filter(it => done[it.key]).length;
+
+/* Ora di Varsavia */
+function warsawNow(){
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Warsaw",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return { date:`${p.year}-${p.month}-${p.day}`, min:(+p.hour%24)*60 + (+p.minute) };
+}
+const toMin = s => { const m = s.match(/(\d{2}):(\d{2})/); return m ? +m[1]*60 + +m[2] : null; };
+
+/* ---------- Riepilogo ---------- */
+function hav(a,b){ const R=6371, r=x=>x*Math.PI/180; const dLat=r(b[0]-a[0]), dLon=r(b[1]-a[1]);
+  const h=Math.sin(dLat/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLon/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+function walkKm(){
+  let km = 0;
+  DAYS.forEach(d => { let prev = null;
+    d.items.forEach(it => { if (it.note) return;
+      if (it.ll && prev && it.m && it.m.startsWith("A piedi")) km += hav(LL[prev], LL[it.ll]) * 1.3;
+      if (it.ll) prev = it.ll; });
+  });
+  return Math.round(km);
+}
+function renderSummary(){
+  const cells = [[TOTAL,"tappe"],["≈ "+walkKm()+" km","a piedi"],["3 giorni","2 notti"],[6,"pasti"],[2,"musei"]];
+  $("#summary").innerHTML = cells.map(([v,l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+}
+
+/* ---------- Giorni ---------- */
+let curDay = (() => { const n = warsawNow(); const i = DAYS.findIndex(d => d.date === n.date); return i >= 0 ? i : 0; })();
+
+function renderTabs(){
+  $("#daytabs").innerHTML = DAYS.map((d,i) => `<button class="daytab" role="tab" style="--dc:${d.color}" aria-selected="${i===curDay}" data-day="${i}"><span class="n">${d.tab}</span><span class="c">${doneCount(d)}/${stopsOf(d).length} tappe</span></button>`).join("");
+  const all = DAYS.reduce((a,d)=>a+doneCount(d),0);
+  $("#livecount").textContent = `${all} di ${TOTAL} tappe fatte`;
+}
+function nowLabel(d){
+  const n = warsawNow(); if (n.date !== d.date) return "";
+  let cur = null;
+  d.items.forEach(it => { const s = toMin(it.t); if (s !== null && s <= n.min) cur = it; });
+  if (!cur) { const first = d.items[0]; return `Adesso: si parte alle ${first.t.slice(0,5)} con ${first.n}`; }
+  const last = d.items[d.items.length-1];
+  if (cur === last && n.min > toMin(last.t) + 120) return "";
+  return "Adesso: " + cur.n.replace(/\s\*$/,"");
+}
+function renderDay(){
+  const d = DAYS[curDay], stops = stopsOf(d), dc = doneCount(d), now = nowLabel(d);
+  let h = `<div class="dayhead" style="--dc:${d.color}">
+    <img class="banner" src="${d.banner}" alt="${esc(d.bannerAlt)}">
+    <div class="lbl">${esc(d.label)}</div>
+    <h2>${esc(d.title)}</h2>
+    <p>${esc(d.intro)}</p>
+    <p>${dc} di ${stops.length} tappe di oggi spuntate. Tocca il cerchio per segnare una tappa come fatta.</p>
+    ${now ? `<div class="now">${esc(now)}</div>` : ""}
+  </div>`;
+  if (d.warn) h += `<div class="warnbox"><strong>Attenzione — sabato pomeriggio</strong>${esc(d.warn)}</div>`;
+  h += `<div class="list" style="--dc:${d.color}">`;
+  d.items.forEach(it => {
+    if (it.note) { h += `<div class="note"><b>${esc(it.t)}</b><span>${esc(it.n)}</span></div>`; return; }
+    const isDone = !!done[it.key];
+    const mv = it.m ? `<div class="move">${it.m.startsWith("Bolt") ? ICON_CAR : ICON_WALK}<span>${esc(it.m)}</span></div>` : "";
+    const extra = it.murmur ? `<div class="flag"><b>In attesa di conferma:</b> orario richiesto al ristorante.<br>Uscite entro le 14:10 per arrivare puntuali a Highline Warsaw alle 14:15 (biglietti già comprati): sono 3 minuti a piedi, circa 180 metri.</div>` : "";
+    const btns = (it.ll || it.q) ? `<div class="btns"><a class="btn" href="${mapsUrl(it)}" target="_blank" rel="noopener">Vedi su Maps</a><a class="btn fill" href="${dirUrl(it)}" target="_blank" rel="noopener">Indicazioni</a></div>` : "";
+    h += `<article class="stop${isDone?" done":""}">
+      <button class="check" data-key="${it.key}" aria-pressed="${isDone}" aria-label="${isDone?"Segna come da fare":"Segna come fatta"}: ${esc(it.n)}">${ICON_CHECK}</button>
+      <div class="body"><div class="time">${esc(it.t)}</div><h3>${esc(it.n)}</h3><p class="desc">${esc(it.d||"")}</p>${mv}${extra}${btns}</div>
+    </article>`;
+  });
+  h += `</div>`;
+  if (d.footer) h += `<p class="foot">${esc(d.footer)}</p>`;
+  $("#dayview").innerHTML = h;
+}
+$("#daytabs").addEventListener("click", e => { const b = e.target.closest(".daytab"); if (!b) return; curDay = +b.dataset.day; renderTabs(); renderDay(); });
+$("#dayview").addEventListener("click", e => {
+  const b = e.target.closest(".check"); if (!b) return;
+  const k = b.dataset.key; if (done[k]) delete done[k]; else done[k] = true; save(); renderTabs(); renderDay();
+});
+
+/* ---------- Storie ---------- */
+$("#stories").innerHTML = STORIES.map(s => `<article class="story">
+  <img src="img/story-${s.img}.png" alt="${esc(s.alt)}" loading="lazy" width="900" height="${s.img===2?450:300}">
+  <div class="sb"><div class="lbl" style="color:${s.c}">${esc(s.day)}</div><h3>${esc(s.title)}</h3>
+  <p><b>Scatta così:</b> ${esc(s.shot)}</p><p><b>Consiglio:</b> ${esc(s.tip)}</p></div></article>`).join("");
+
+/* ---------- Mappa ---------- */
+let map = null, markers = {}, selected = null, mapMode = null;
+function pinIcon(n, sel){ return L.divIcon({className:"", html:`<div class="pin${sel?" sel":""}">${n}</div>`, iconSize:sel?[34,34]:[28,28], iconAnchor:sel?[17,17]:[14,14]}); }
+function renderPoints(){
+  $("#points").innerHTML = POINTS.map(([n,name,k,when]) => `<div class="pt${selected===n?" sel":""}" data-n="${n}" role="button" tabindex="0">
+    <span class="num">${n}</span><span class="nm">${esc(name)}<span class="wh">${esc(when)}</span></span>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${LL[k].join(",")}" target="_blank" rel="noopener">Maps</a></div>`).join("");
+}
+function select(n, fly){
+  const prev = selected; selected = n;
+  const p = POINTS[n-1];
+  $("#popcard").style.display = "block";
+  $("#popcard").innerHTML = `<b>${n}. ${esc(p[1])}</b><div class="small muted" style="font-size:14px">${esc(p[3])}</div>`;
+  if (mapMode === "leaflet") {
+    if (prev && markers[prev]) { markers[prev].setIcon(pinIcon(prev,false)); markers[prev].setZIndexOffset(0); }
+    markers[n].setIcon(pinIcon(n,true)); markers[n].setZIndexOffset(1000);
+    if (fly) map.setView(LL[p[2]], Math.max(map.getZoom(), 15), {animate:true});
+  } else drawFallback();
+  renderPoints();
+}
+function drawFallback(){
+  const pts = POINTS.map(p => LL[p[2]]);
+  const lat0 = 52.235, kx = Math.cos(lat0*Math.PI/180);
+  const xs = pts.map(p => p[1]*kx), ys = pts.map(p => p[0]);
+  const minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys);
+  const W=600, H=380, m=24, s=Math.min((W-2*m)/(maxX-minX),(H-2*m)/(maxY-minY));
+  const ox=(W-(maxX-minX)*s)/2, oy=(H-(maxY-minY)*s)/2;
+  const P = p => [ox+(p[1]*kx-minX)*s, H-(oy+(p[0]-minY)*s)];
+  let g = "";
+  POINTS.forEach(([n]) => { if (n===selected) return; const [x,y]=P(pts[n-1]);
+    g += `<g data-n="${n}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="12" fill="#5f7263" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="sans-serif">${n}</text></g>`; });
+  if (selected) { const [x,y]=P(pts[selected-1]);
+    g += `<g data-n="${selected}"><circle cx="${x}" cy="${y}" r="16" fill="#b0704f" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="sans-serif">${selected}</text></g>`; }
+  $("#mapfallback").innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="#f3ede3"/>${g}</svg>`;
+}
+function useFallback(){
+  if (mapMode === "fallback") return;
+  mapMode = "fallback";
+  $("#map").style.display = "none"; $("#mapfallback").style.display = "block";
+  $("#mapcap").innerHTML = 'Mappa statica schematica (la mappa interattiva non si è caricata). Coordinate da <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.';
+  drawFallback();
+}
+$("#mapfallback").addEventListener("click", e => { const g = e.target.closest("g[data-n]"); if (g) select(+g.dataset.n, false); });
+function initMap(){
+  if (mapMode) { if (map) map.invalidateSize(); return; }
+  if (typeof L === "undefined") { useFallback(); return; }
+  try {
+    mapMode = "leaflet";
+    map = L.map("map", {zoomControl:true, attributionControl:true});
+    let loaded = false, errors = 0;
+    const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+    tiles.on("tileload", () => { loaded = true; });
+    tiles.on("tileerror", () => { errors++; if (!loaded && errors >= 6) useFallback(); });
+    setTimeout(() => { if (!loaded) useFallback(); }, 8000);
+    POINTS.forEach(([n,name,k]) => {
+      markers[n] = L.marker(LL[k], {icon:pinIcon(n,false), title:`${n}. ${name}`, keyboard:true}).addTo(map).on("click", () => select(n,false));
+    });
+    map.fitBounds(L.latLngBounds(POINTS.filter(p=>p[0]!==1).map(p=>LL[p[2]])), {padding:[24,24]});
+  } catch(e) { useFallback(); }
+}
+$("#points").addEventListener("click", e => { if (e.target.closest("a")) return; const r = e.target.closest(".pt"); if (r) { select(+r.dataset.n, true); $("#popcard").scrollIntoView({block:"nearest", behavior:"smooth"}); } });
+$("#points").addEventListener("keydown", e => { if ((e.key==="Enter"||e.key===" ") && e.target.classList.contains("pt")) { e.preventDefault(); select(+e.target.dataset.n, true); } });
+
+/* ---------- Navigazione ---------- */
+function show(sec){
+  ["giorni","mappa","storie"].forEach(s => { $("#sec-"+s).hidden = s !== sec; });
+  document.querySelectorAll("nav.bottom button").forEach(b => { if (b.dataset.sec === sec) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  window.scrollTo(0,0);
+  if (sec === "mappa") requestAnimationFrame(initMap);
+  if (location.hash !== "#"+sec) history.replaceState(null, "", "#"+sec);
+}
+document.querySelector("nav.bottom").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.sec); });
+
+renderSummary(); renderTabs(); renderDay(); renderPoints();
+const start = location.hash.slice(1);
+show(["giorni","mappa","storie"].includes(start) ? start : "giorni");
+setInterval(() => { if (!$("#sec-giorni").hidden) renderDay(); }, 60000);
+</script>
+</body>
+</html>
