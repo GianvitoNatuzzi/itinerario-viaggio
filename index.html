@@ -438,7 +438,7 @@ function useFallback(){
   if (mapMode === "fallback") return;
   mapMode = "fallback";
   $("#map").style.display = "none"; $("#mapfallback").style.display = "block";
-  $("#mapcap").innerHTML = 'Mappa statica schematica (la mappa interattiva non si è caricata). Il punto 1, l'aeroporto, è fuori scala in basso. Coordinate da <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.';
+  $("#mapcap").innerHTML = 'Mappa statica schematica (la mappa interattiva non si è caricata). Il punto 1, l’aeroporto, è fuori scala in basso. Coordinate da <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.';
   drawFallback();
 }
 $("#mapfallback").addEventListener("click", e => { const g = e.target.closest("g[data-n]"); if (g) select(+g.dataset.n, false); });
