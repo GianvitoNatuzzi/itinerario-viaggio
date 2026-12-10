@@ -759,7 +759,7 @@ function show(sec){
   ["giorni","mappa","storie"].forEach(s => { $("#sec-"+s).hidden = s !== sec; });
   document.querySelectorAll("nav.bottom button").forEach(b => { if (b.dataset.sec === sec) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   window.scrollTo(0,0);
-  if (sec === "mappa") { initMap(); setTimeout(() => { if (map) map.invalidateSize(); }, 150); }
+  if (sec === "mappa") { initMap(); setTimeout(() => { if (map) { map.invalidateSize(); applyFilter(); if (selected) map.setView(LL[POINTS[selected-1][2]], 15); } }, 200); }
   const h = "#" + sec; if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h);
 }
 document.querySelector("nav.bottom").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.sec); });
