@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light only">
 <meta name="theme-color" content="#F2F2F7">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=2">
+<link rel="apple-touch-icon-precomposed" sizes="180x180" href="icons/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Varsavia">
@@ -217,6 +218,7 @@ dialog .bigbtn{--dc:var(--tint)}
 .thumbs{flex:0 0 100%;padding-left:64px;margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
 .thumbs button{width:52px;height:52px;border-radius:10px;border:0;padding:0;overflow:hidden;background:var(--fill);cursor:pointer;font-size:11px;font-weight:700;color:var(--sec)}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.chip.att{padding:4px 10px;min-width:36px;justify-content:center}
 .chip.att b{background:var(--tint);color:#fff;border-radius:999px;padding:0 6px;font-size:11px}
 .chip.menu{background:#FFF1E0;color:#8a4b12}
 .attlist{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}
@@ -387,7 +389,7 @@ const DAYS = [
     {id:"cattedrale", t:"11:30–11:45", n:"Cattedrale di San Giovanni", d:"Chiesa gotica nel centro storico", m:WALK, ll:"cattedrale"},
     {id:"campana", t:"11:45–12:00", n:"Campana dei Desideri – Kanonia", d:"Girale intorno 3 volte, esprimi un desiderio", m:WALK, ll:"campana"},
     {id:"rynek", t:"12:00–12:30", n:"Rynek Starego Miasta", d:"Piazza medievale, case colorate e Sirena di Varsavia", m:WALK, ll:"rynek"},
-    {id:"gosciniec", menu:true, t:"12:30–13:30", n:"Gościniec Polskie Pierogi – Podwale 19", d:"Pranzo: pierogi, żurek e piatti tradizionali", m:WALK, ll:"gosciniec"},
+    {id:"gosciniec", menu:"https://gosciniec.waw.pl/assets/menu/karta-menu.pdf?v=5c7117636579|pdf", t:"12:30–13:30", n:"Gościniec Polskie Pierogi – Podwale 19", d:"Pranzo: pierogi, żurek e piatti tradizionali", m:WALK, ll:"gosciniec"},
     {sec:"Pomeriggio — passeggiata storica"},
     {id:"krasinskich", t:"13:30–13:50", n:"Plac Krasińskich e Monumento all'Insurrezione", d:"Monumento alla rivolta di Varsavia del 1944", m:WALK, ll:"krasinskich"},
     {id:"barbakan", t:"13:50–14:15", n:"Barbacane e mura medievali", d:"Porta fortificata e resti delle mura", m:WALK, ll:"barbakan"},
@@ -400,7 +402,7 @@ const DAYS = [
     {id:"trzechkrzyzy", t:"17:30–17:45", n:"Plac Trzech Krzyży", d:"Piazza delle Tre Croci e chiesa di Sant'Alessandro", m:WALK, ll:"trzechkrzyzy"},
     {id:"mercatino", t:"17:45–18:35", n:"Mercatino di Natale – Plac Defilad", d:"Bancarelle e bevande calde · aperto 11:00–22:00", m:WALK, ll:"defilad"},
     {id:"swietokrzyski", t:"18:35–18:50", n:"Park Świętokrzyski", d:"Giardino di installazioni luminose, vicino al mercatino", m:WALK, ll:"swietokrzyski"},
-    {id:"loulou", menu:true, t:"19:30", n:"Cena LOU LOU, Kolejowa 43A", d:"Cena sponsorizzata · dite il vostro nome all'arrivo", m:"Bolt verso il ristorante, 18:50–19:20", ll:"loulou"},
+    {id:"loulou", menu:"https://loulouwwa.choiceqr.com/menu|web", t:"19:30", n:"Cena LOU LOU, Kolejowa 43A", d:"Cena sponsorizzata · dite il vostro nome all'arrivo", m:"Bolt verso il ristorante, 18:50–19:20", ll:"loulou"},
     {note:true, t:"21:30 circa", n:"Rientro in hotel in Bolt"}
    ],
    footer:"Meteo: freddo, possibili nevicate, temperature intorno o sotto lo zero. Cappotto caldo, guanti, sciarpa e scarpe impermeabili con suola antiscivolo."
@@ -419,14 +421,14 @@ const DAYS = [
     {id:"zabka", t:"11:20–12:00", n:"Żabka e tempo libero", d:"Snack polacchi: kabanosy, Prince Polo, Tymbark, pączek", m:WALK},
     {id:"chmielna", t:"12:00–12:50", n:"Passeggiata su Chmielna", d:"Negozi e foto, verso il ristorante", m:WALK, q:"Chmielna, Warszawa"},
     {sec:"Pranzo e terrazza — l'ora che conta"},
-    {id:"murmur", menu:true, t:"13:00–14:00", n:"Pranzo MUR MUR, Chmielna 108", d:"Pranzo sponsorizzato · tavolo vicino alla finestra, se possibile", m:WALK, ll:"murmur", pending:true,
+    {id:"murmur", menu:"https://murmur.choiceqr.com/menu|web", t:"13:00–14:00", n:"Pranzo MUR MUR, Chmielna 108", d:"Pranzo sponsorizzato · tavolo vicino alla finestra, se possibile", m:WALK, ll:"murmur", pending:true,
      pendingNote:"Orario richiesto al ristorante, in attesa di conferma. Alle 12:20 era ancora colazione: il menù leggero parte dalle 12:00, quello principale dalle 13:15.",
      flag:"Uscite entro le 14:10 per arrivare puntuali a Highline Warsaw alle 14:15 (biglietti già comprati): sono 3 minuti a piedi, circa 180 metri."},
     {id:"highline", t:"14:15–15:30", n:"Highline Warsaw, Chmielna 69", d:"Terrazza al 53° piano, vista a 360° · biglietti già comprati", m:"A piedi · uscita da MUR MUR alle 14:10, 3 minuti (180 m)", ll:"highline"},
     {sec:"Pomeriggio e sera — quartiere Wola"},
     {id:"browary", t:"15:45–16:15", n:"Browary Warszawskie", d:"Ex birrificio: locali e architettura industriale", m:WALK, ll:"browary"},
     {id:"norblin", t:"16:30–19:45", n:"Fabryka Norblina", d:"Ex fabbrica: negozi, locali e aree gastronomiche", m:WALK, ll:"norblin"},
-    {id:"amar", menu:true, t:"20:30", n:"Cena Amar Beirut, Żelazna 51/53", d:"Cena sponsorizzata · nello stesso complesso di Norblina", m:WALK, ll:"amar"},
+    {id:"amar", menu:"https://qrco.de/bgDZeO|pdf", t:"20:30", n:"Cena Amar Beirut, Żelazna 51/53", d:"Cena sponsorizzata · nello stesso complesso di Norblina", m:WALK, ll:"amar"},
     {note:true, t:"22:30 circa", n:"Bolt per rientrare in hotel"}
    ],
    warn:"MUR MUR e Highline distano solo 180 m, 3 minuti a piedi: non serve Bolt tra pranzo e terrazza. Uscite da MUR MUR entro le 14:10: i biglietti Highline sono per le 14:15 e bisogna essere puntuali. Il tramonto è intorno alle 15:22, quindi alle 14:15 c'è ancora luce."
@@ -442,7 +444,7 @@ const DAYS = [
     {id:"palac", t:"10:00–11:00", n:"Pałac na Wyspie – Palazzo sull'Isola", d:"Palazzo neoclassico sul lago · aperto 10:00–16:00", m:WALK, ll:"palac"},
     {note:true, t:"11:00–11:30", n:"Ultima passeggiata nel parco · uscita verso Bar Bambino"},
     {sec:"Pranzo — due esperienze polacche"},
-    {id:"bambino", menu:true, t:"11:45–12:20", n:"Bar Bambino – Hoża 19", d:"Bar mleczny: zuppa, piatto tipico o pierogi · 09:00–18:00", m:"Bolt verso Bar Bambino, 11:30–11:45", ll:"bambino"},
+    {id:"bambino", menu:"https://barbambino.pl/|web", t:"11:45–12:20", n:"Bar Bambino – Hoża 19", d:"Bar mleczny: zuppa, piatto tipico o pierogi · 09:00–18:00", m:"Bolt verso Bar Bambino, 11:30–11:45", ll:"bambino"},
     {id:"zapiecek", menu:true, t:"12:35–13:20", n:"Zapiecek – Aleje Jerozolimskie 28", d:"Pierogi ruskie, di carne o fritti · condividete una porzione", m:WALK, ll:"zapiecek"},
     {sec:"Rientro"},
     {note:true, t:"13:20–13:45", n:"Passeggiata e recupero zaini, se lasciati in deposito"},
@@ -609,8 +611,8 @@ function rowHtml(d, raw, curKey){
       ${(it.ll || it.q) ? `<a class="chip" href="${mapsUrl(it)}" target="_blank" rel="noopener">Vedi su Maps</a>` : ""}
       ${pt ? `<button class="chip map" type="button" data-pt="${pt}" data-day="${d.id}">${I.pin}Mappa</button>` : ""}
       ${(it.ll || it.q) ? `<a class="chip go" href="${dirUrl(it)}" target="_blank" rel="noopener">Indicazioni</a>` : ""}
-      ${raw.menu ? `<a class="chip menu" href="${menuUrl(it)}" target="_blank" rel="noopener">Menù</a>` : ""}
-      <button class="chip att" type="button" data-att="${it.key}" aria-label="Allegati di ${esc(it.n)}">${I.clip}Allega${(ATT[it.key]||[]).length ? ` <b>${ATT[it.key].length}</b>` : ""}</button>
+      ${raw.menu ? `<a class="chip menu" href="${menuUrl(it, raw)}" target="_blank" rel="noopener">${menuLabel(raw)}</a>` : ""}
+      <button class="chip att" type="button" data-att="${it.key}" aria-label="Allegati di ${esc(it.n)}">${I.clip}${(ATT[it.key]||[]).length ? ` <b>${ATT[it.key].length}</b>` : ""}</button>
       <button class="chip edit" type="button" data-edit="${it.key}" aria-label="Modifica ${esc(it.n)}">${I.pencil}</button>
     </div>
     ${(ATT[it.key]||[]).length ? `<div class="thumbs">${ATT[it.key].slice(0,6).map(a => `<button type="button" data-view="${a.id}" aria-label="Apri ${esc(a.name)}">${a.img ? `<img src="${a.url}" alt="">` : "PDF"}</button>`).join("")}</div>` : ""}
@@ -665,7 +667,8 @@ document.addEventListener("click", e => {
 });
 
 /* ---------- Menù e allegati ---------- */
-function menuUrl(it){ return "https://www.google.com/search?q=" + encodeURIComponent(it.n.replace(/^(Pranzo|Cena)\s+/,"").replace(/\s+[–-]\s+/," ") + " Warszawa menu"); }
+function menuLabel(raw){ return typeof raw.menu === "string" && raw.menu.endsWith("|pdf") ? "Menù PDF" : "Menù"; }
+function menuUrl(it, raw){ if (raw && typeof raw.menu === "string") return raw.menu.split("|")[0]; return "https://www.google.com/search?q=" + encodeURIComponent(it.n.replace(/^(Pranzo|Cena)\s+/,"").replace(/\s+[–-]\s+/," ") + " Warszawa menu"); }
 const ATT = {}; let attDb = null, attKey = null;
 function openDb(){
   return new Promise((res, rej) => {
