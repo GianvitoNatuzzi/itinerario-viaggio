@@ -92,9 +92,9 @@ h1,h2,h3{margin:0;font-family:var(--display);letter-spacing:-.02em}
 .ghead{font-size:13px;font-weight:600;color:var(--sec);padding-left:16px;letter-spacing:.02em;text-transform:uppercase}
 .list{background:var(--card);border-radius:22px;overflow:hidden}
 .row{display:flex;flex-wrap:wrap;column-gap:12px;padding:14px 12px 14px 16px;align-items:flex-start;position:relative}
-.chips.full,.row > .full{flex:0 0 100%;padding-left:64px;margin-top:8px}
-.row > .full{display:flex;flex-direction:column;gap:8px}
-.row > .full .flag{margin-top:0}
+.chips.full,.fullnote{flex:0 0 100%;padding-left:64px;margin-top:8px}
+.fullnote{display:flex;flex-direction:column;gap:8px}
+.fullnote .flag{margin-top:0}
 .chips .brk{flex-basis:100%;height:0}
 .flag .chip{white-space:normal;text-align:left}
 .row + .row::before{content:"";position:absolute;top:0;left:80px;right:0;height:1px;background:var(--sep)}
@@ -549,7 +549,7 @@ function rowHtml(d, raw, curKey){
       ${it.d ? `<p class="desc">${esc(it.d)}</p>` : ""}
     </div>
     <button class="check" type="button" data-key="${it.key}" aria-pressed="${isDone}" aria-label="${isDone?"Segna come da fare":"Segna come fatta"}: ${esc(it.n)}"><i>${I.check}</i></button>
-    ${(it.pending && raw.pendingNote) || raw.flag ? `<div class="full">
+    ${(it.pending && raw.pendingNote) || raw.flag ? `<div class="fullnote">
       ${it.pending && raw.pendingNote ? `<div class="flag"><b>In attesa di conferma:</b> ${esc(raw.pendingNote)}<br><button class="chip" type="button" data-confirm="${it.key}" style="background:#fff">${I.checkc}Segna come confermato</button></div>` : ""}
       ${raw.flag ? `<div class="flag">${esc(raw.flag)}</div>` : ""}
     </div>` : ""}
