@@ -112,6 +112,9 @@ h1,h2,h3{margin:0;font-family:var(--display);letter-spacing:-.02em}
 .chip{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 11px;border-radius:999px;background:var(--fill);font-size:13px;font-weight:600;border:0;cursor:pointer;white-space:nowrap}
 .chip svg{width:14px;height:14px;flex:0 0 14px}
 .chip.move{font-weight:500;cursor:default;white-space:normal}
+.chip.bolt{background:#E2F7EC;color:#0b6b3a;cursor:pointer;font-weight:600}
+.boltsheet{flex-direction:column;align-items:stretch}
+.boltsheet .two{width:100%}
 .chip.map{background:var(--greenbg);color:var(--green)}
 .chip.go{background:var(--dc);color:#fff}
 .chip.edit{background:transparent;color:var(--sec);padding:4px 8px;min-width:36px;justify-content:center}
@@ -328,6 +331,10 @@ const LL = {
 /* Punto della mappa (1–26) collegato a ogni luogo */
 const PT = {waw:1,hotel:2,castello:3,zamkowy:3,cattedrale:4,campana:4,rynek:5,gosciniec:6,krasinskich:7,barbakan:8,nowemiasto:9,bulwary:10,fontanny:11,krakowskie:12,nowyswiat:13,trzechkrzyzy:14,defilad:15,pkin:15,loulou:16,politechnika:17,koszyki:18,zlote:19,murmur:20,highline:21,browary:22,norblin:23,amar:23,lazienki:24,palac:24,bambino:25,zapiecek:26};
 const WALK = "A piedi";
+/* Destinazioni da incollare in Bolt (indirizzi dal PDF) */
+const BOLT_ADDR = {hotel:"ibis budget Warszawa Centrum, Zagórna 1, Warszawa", castello:"Plac Zamkowy, Warszawa", loulou:"Kolejowa 43A, Warszawa",
+  politechnika:"Plac Politechniki 1, Warszawa", brokla:"Kazimierza Brokla, Warszawa", lazienki:"Łazienki Królewskie, Warszawa",
+  bambino:"Hoża 19, Warszawa", waw:"Lotnisko Chopina, Warszawa"};
 const DAYS = [
  { id:"ven", date:"2026-12-11", short:"Ven 11", label:"Venerdì 11 dicembre", color:"#b0704f", banner:"img/giorno-1.jpg",
    bannerAlt:"Il Castello Reale e la Colonna di Sigismondo",
@@ -534,7 +541,8 @@ function renderNow(){
 
 function rowHtml(d, raw, curKey){
   const it = view(raw);
-  if (raw.note) { const tt = times(it.t); return `<div class="row note"><div class="tcol"><b>${esc(it.t.replace(/–.*/,""))}</b></div><div class="body">${esc(it.n)}</div></div>`; }
+  if (raw.note) { const bolt = /Bolt/.test(it.n) ? `<div class="chips"><button class="chip bolt" type="button" data-bolt="${esc(BOLT_ADDR.hotel)}">${I.car}Bolt per l'hotel</button></div>` : "";
+    return `<div class="row note"><div class="tcol"><b>${esc(it.t.replace(/–.*/,""))}</b></div><div class="body">${esc(it.n)}${bolt}</div></div>`; }
   const isDone = !!done[it.key], tt = it.t.split("–");
   const pt = it.ll && PT[it.ll];
   const badges = [];
@@ -554,7 +562,9 @@ function rowHtml(d, raw, curKey){
       ${raw.flag ? `<div class="flag">${esc(raw.flag)}</div>` : ""}
     </div>` : ""}
     <div class="chips full">
-      ${it.m ? `<span class="chip move">${it.m.startsWith("Bolt") ? I.car : I.walk}${esc(it.m)}</span>` : ""}
+      ${it.m ? (it.m.startsWith("Bolt") && BOLT_ADDR[it.ll]
+        ? `<button class="chip move bolt" type="button" data-bolt="${esc(BOLT_ADDR[it.ll])}">${I.car}${esc(it.m)}</button>`
+        : `<span class="chip move">${it.m.startsWith("Bolt") ? I.car : I.walk}${esc(it.m)}</span>`) : ""}
       <span class="brk"></span>
       ${(it.ll || it.q) ? `<a class="chip" href="${mapsUrl(it)}" target="_blank" rel="noopener">Vedi su Maps</a>` : ""}
       ${pt ? `<button class="chip map" type="button" data-pt="${pt}" data-day="${d.id}">${I.pin}Mappa</button>` : ""}
@@ -599,6 +609,8 @@ document.addEventListener("click", e => {
   if (cf) { const k = cf.dataset.confirm; edits[k] = { ...(edits[k]||{}), pending:false }; store("varsavia-2026-modifiche", edits); renderAll(); return; }
   const mp = e.target.closest("[data-pt]");
   if (mp) { filter = mp.dataset.day; show("mappa"); setTimeout(() => select(+mp.dataset.pt, true), 250); return; }
+  const bo = e.target.closest("[data-bolt]");
+  if (bo) { boltSheet(bo.dataset.bolt); return; }
   const ed = e.target.closest("[data-edit]");
   if (ed) { openEdit(ed.dataset.edit); return; }
 });
@@ -730,7 +742,24 @@ $("#stories").addEventListener("click", e => { const b = e.target.closest("[data
 
 /* Avviso quando si è vicini a un punto da storia (solo con l'app aperta) */
 let watchId = null; const shown = {};
+/* Bolt: copia la destinazione e apre l'app (Bolt non ha un link pubblico con la destinazione già inserita) */
+function boltUrl(){
+  const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) return "intent://#Intent;package=ee.mtakso.client;S.browser_fallback_url=" + encodeURIComponent("https://play.google.com/store/apps/details?id=ee.mtakso.client") + ";end";
+  return "https://apps.apple.com/app/id675033630";
+}
+async function boltSheet(addr){
+  let copied = false;
+  try { await navigator.clipboard.writeText(addr); copied = true; } catch(e) {}
+  const t = $("#toast"); t.classList.add("boltsheet");
+  t.innerHTML = `<div><b>${copied ? "Destinazione copiata" : "Destinazione"}</b><span>${esc(addr)}</span><br><span>${copied ? "In Bolt tocca «Dove vai?» e incolla." : "Tienila premuta per copiarla, poi incollala in Bolt."}</span></div>
+    <div class="two" style="--dc:#0b6b3a"><button class="bigbtn" type="button" id="boltclose">Chiudi</button><a class="bigbtn fill" href="${boltUrl()}" id="boltopen">Apri Bolt</a></div>`;
+  t.classList.add("show");
+  $("#boltclose").onclick = () => t.classList.remove("show");
+  $("#boltopen").onclick = () => setTimeout(() => t.classList.remove("show"), 500);
+}
 function toast(s){
+  $("#toast").classList.remove("boltsheet");
   const t = $("#toast");
   t.innerHTML = `<img src="img/story-${s.id}.png" alt=""><div><b>Sei vicina: ${esc(s.title.replace(/,.*$/,"").replace(/\.$/,""))}</b><span>È il momento della storia n. ${s.id}</span></div><button type="button" id="toastopen">Apri</button>`;
   t.classList.add("show"); if (navigator.vibrate) navigator.vibrate([120,60,120]);
