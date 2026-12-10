@@ -420,14 +420,16 @@ function select(n, fly){
 function drawFallback(){
   const pts = POINTS.map(p => LL[p[2]]);
   const lat0 = 52.235, kx = Math.cos(lat0*Math.PI/180);
-  const xs = pts.map(p => p[1]*kx), ys = pts.map(p => p[0]);
+  /* l'aeroporto (1) è lontano: resta fuori dal riquadro e viene fissato sul bordo in basso */
+  const city = pts.slice(1);
+  const xs = city.map(p => p[1]*kx), ys = city.map(p => p[0]);
   const minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys);
-  const W=600, H=380, m=24, s=Math.min((W-2*m)/(maxX-minX),(H-2*m)/(maxY-minY));
-  const ox=(W-(maxX-minX)*s)/2, oy=(H-(maxY-minY)*s)/2;
-  const P = p => [ox+(p[1]*kx-minX)*s, H-(oy+(p[0]-minY)*s)];
+  const W=Math.max(300, $("#mapfallback").clientWidth || 343), H=380, m=22, s=Math.min((W-2*m)/(maxX-minX),(H-2*m-30)/(maxY-minY));
+  const ox=(W-(maxX-minX)*s)/2, oy=(H-30-(maxY-minY)*s)/2+30;
+  const P = p => { let x=ox+(p[1]*kx-minX)*s, y=H-(oy+(p[0]-minY)*s); return [Math.min(W-m,Math.max(m,x)), Math.min(H-m,Math.max(m,y))]; };
   let g = "";
   POINTS.forEach(([n]) => { if (n===selected) return; const [x,y]=P(pts[n-1]);
-    g += `<g data-n="${n}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="12" fill="#5f7263" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="sans-serif">${n}</text></g>`; });
+    g += `<g data-n="${n}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="11" fill="#5f7263" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="sans-serif">${n}</text></g>`; });
   if (selected) { const [x,y]=P(pts[selected-1]);
     g += `<g data-n="${selected}"><circle cx="${x}" cy="${y}" r="16" fill="#b0704f" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="sans-serif">${selected}</text></g>`; }
   $("#mapfallback").innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="#f3ede3"/>${g}</svg>`;
@@ -436,7 +438,7 @@ function useFallback(){
   if (mapMode === "fallback") return;
   mapMode = "fallback";
   $("#map").style.display = "none"; $("#mapfallback").style.display = "block";
-  $("#mapcap").innerHTML = 'Mappa statica schematica (la mappa interattiva non si è caricata). Coordinate da <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.';
+  $("#mapcap").innerHTML = 'Mappa statica schematica (la mappa interattiva non si è caricata). Il punto 1, l'aeroporto, è fuori scala in basso. Coordinate da <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.';
   drawFallback();
 }
 $("#mapfallback").addEventListener("click", e => { const g = e.target.closest("g[data-n]"); if (g) select(+g.dataset.n, false); });
