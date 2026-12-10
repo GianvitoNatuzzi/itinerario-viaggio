@@ -4,136 +4,209 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light only">
-<meta name="theme-color" content="#faf7f2">
+<meta name="theme-color" content="#F2F2F7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Varsavia">
 <title>Varsavia · 11 – 13 dicembre 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{
   color-scheme: light only;
-  --bg:#faf7f2; --card:#ffffff; --warm:#f3ede3; --text:#2e2a26; --muted:#7a7268; --border:#e6ded2;
-  --accent:#5f7263; --accent-dark:#42544a; --on-accent:#ffffff;
+  --bg:#F2F2F7; --card:#ffffff; --label:#000000; --sec:rgba(60,60,67,.62); --ter:rgba(60,60,67,.32);
+  --sep:rgba(60,60,67,.14); --fill:rgba(118,118,128,.12); --fill2:rgba(118,118,128,.18);
+  --tint:#5f7263; --tint-dark:#42544a; --green:#1f7a3a; --greenbg:#E3F7E8; --orange:#b0704f;
   --d1:#b0704f; --d2:#5b7186; --d3:#7d5a6e;
-  --serif:"Playfair Display", Georgia, "Times New Roman", serif;
-  --sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font:-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
+  --display:-apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
 }
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--label);font-family:var(--font);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
 body{overflow-x:hidden}
 img{max-width:100%;display:block}
-a{color:inherit}
-.wrap{max-width:768px;margin:0 auto;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-.pad{padding:0 16px}
-h1,h2,h3{font-family:var(--serif);margin:0;font-weight:600}
-.small{font-size:12px}
-.muted{color:var(--muted)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+.wrap{max-width:768px;margin:0 auto;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;font-family:var(--display);letter-spacing:-.02em}
+.sub{color:var(--sec)}
 
 /* Copertina */
-.cover{position:relative;height:62vh;max-height:540px;min-height:340px;overflow:hidden;background:#1d1b19}
-.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%}
-.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,16,.15) 0%,rgba(20,18,16,.25) 40%,rgba(20,18,16,.78) 100%)}
-.cover-inner{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:24px 20px 28px;color:#fff}
-.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;opacity:.92}
-.cover h1{font-size:48px;line-height:1.05;margin:10px 0 6px;color:#fff;font-weight:700}
-.cover .sub{font-size:16px;opacity:.95}
-.pill-live{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:14px;font-weight:600}
-.pill-live svg{width:18px;height:18px}
+.cover{position:relative;height:62vh;max-height:540px;min-height:360px;overflow:hidden;background:#1d1b19}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 32%}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.74) 100%)}
+.cover-in{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:22px 20px 24px;color:#fff;display:flex;flex-direction:column;gap:6px}
+.kicker{font-size:12px;letter-spacing:.22em;font-weight:700;opacity:.9}
+.cover h1{font-size:48px;line-height:1.02;font-weight:800;color:#fff}
+.cover .when{font-size:17px;opacity:.94}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.glass{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:15px;font-weight:600}
+.glass svg{width:18px;height:18px}
+
+.pad{padding:0 16px}
+.stack{display:flex;flex-direction:column;gap:18px;padding:18px 16px 0}
 
 /* Riepilogo */
-.summary{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 16px 0;padding:14px 10px;background:var(--card);border:1px solid var(--border);border-radius:24px}
+.summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-radius:22px;padding:14px 6px}
 .summary div{text-align:center;min-width:0}
-.summary b{display:block;font-family:var(--serif);font-size:20px;font-weight:600}
-.summary span{font-size:12px;color:var(--muted)}
+.summary b{display:block;font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:-.01em}
+.summary span{font-size:12px;color:var(--sec)}
 
-/* Schede giorno */
-.daytabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 16px 0}
-.daytab{appearance:none;border:1px solid var(--border);background:var(--card);border-radius:24px;padding:12px 8px;text-align:center;cursor:pointer;color:var(--text);font:inherit;min-width:0}
-.daytab .n{display:block;font-family:var(--serif);font-size:16px;font-weight:600}
-.daytab .c{display:block;font-size:12px;color:var(--muted);margin-top:2px}
-.daytab[aria-selected="true"]{border:2px solid var(--dc);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--dc) 18%,transparent);padding:11px 7px}
-.daytab[aria-selected="true"] .n{color:var(--dc)}
+/* Segmented control */
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:2px;border-radius:12px;background:var(--fill)}
+.seg button{appearance:none;border:0;border-radius:10px;padding:8px 4px;background:transparent;cursor:pointer;font-size:15px;font-weight:500;line-height:1.2}
+.seg button small{display:block;font-size:12px;color:var(--sec);font-weight:500}
+.seg button[aria-selected="true"]{background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04);font-weight:700;color:var(--dc)}
 
-.dayhead{margin:20px 16px 0}
-.banner{width:100%;height:176px;object-fit:cover;border-radius:24px;background:var(--warm)}
+/* Card Adesso */
+.nowcard{background:var(--card);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.nowcard .lbl{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--dc)}
+.nowrow{display:flex;gap:14px;align-items:center}
+.ring{width:58px;height:58px;border-radius:50%;flex:0 0 58px;display:grid;place-items:center}
+.ring span{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.nowrow h3{font-size:20px;font-weight:700}
+.nowrow p{margin:2px 0 0;font-size:15px;color:var(--sec)}
+.alert{padding:10px 12px;border-radius:14px;background:#FFF4E5;color:#7a4a12;font-size:14px;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bigbtn{display:flex;justify-content:center;align-items:center;gap:6px;min-height:46px;border-radius:14px;border:0;background:var(--fill);font-size:15px;font-weight:600;cursor:pointer;text-align:center;padding:0 10px}
+.bigbtn.fill{background:var(--dc);color:#fff}
+.bigbtn.dark{background:#000;color:#fff}
+.bigbtn.ok{background:var(--greenbg);color:var(--green)}
+
+/* Intestazione giorno */
+.dayhead{display:flex;flex-direction:column;gap:8px}
+.banner{width:100%;height:160px;object-fit:cover;border-radius:22px;background:#ddd}
 @media (min-width:640px){.banner{height:224px}}
-.dayhead .lbl{margin-top:16px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--dc)}
-.dayhead h2{font-size:30px;line-height:1.15;margin-top:4px}
-.dayhead p{margin:8px 0 0;font-size:14px;color:var(--muted)}
-.now{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:6px 12px;border-radius:999px;background:var(--dc);color:#fff;font-size:14px;font-weight:600}
-.now::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+.dayhead .lbl{margin-top:6px;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--dc)}
+.dayhead h2{font-size:30px;line-height:1.1;font-weight:800}
+.dayhead p{margin:0;font-size:15px;color:var(--sec)}
+.nowpill{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--dc);color:#fff;font-size:14px;font-weight:600}
+.nowpill::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.35}}
+.warn{padding:14px 16px;border-radius:22px;background:#FFF4E5;font-size:15px;color:#5c3a10}
+.warn strong{display:block;color:var(--d1);margin-bottom:4px}
 
-.list{margin:16px 16px 0;display:flex;flex-direction:column;gap:12px}
-.note{display:flex;gap:12px;padding:6px 8px 6px 18px;font-size:14px;color:var(--muted)}
-.note b{color:var(--text);font-weight:600;white-space:nowrap}
-.stop{display:flex;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:16px}
-.check{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:2px solid var(--border);background:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
-.check svg{width:22px;height:22px;opacity:0}
-.stop.done .check{background:var(--dc);border-color:var(--dc)}
-.stop.done .check svg{opacity:1}
-.stop .body{flex:1;min-width:0}
-.time{font-size:14px;font-weight:600;color:var(--dc)}
-.stop h3{font-size:20px;line-height:1.25;margin:2px 0 4px;overflow-wrap:anywhere}
-.stop.done h3{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--muted)}
-.desc{font-size:14px;color:var(--muted);margin:0}
-.move{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:4px 10px;border-radius:999px;background:var(--warm);font-size:12px;color:var(--text);max-width:100%}
-.move svg{flex:0 0 14px;width:14px;height:14px}
-.flag{margin-top:10px;padding:10px 12px;border-radius:16px;background:var(--warm);font-size:14px}
-.flag b{color:var(--d1)}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;border:1.5px solid var(--border);background:#fff;color:var(--text);white-space:nowrap}
-.btn.fill{background:var(--dc);border-color:var(--dc);color:#fff}
-.warnbox{margin:12px 16px 0;padding:14px 16px;border-radius:24px;background:color-mix(in srgb,var(--d1) 10%,#fff);border:1px solid color-mix(in srgb,var(--d1) 45%,#fff);font-size:14px}
-.warnbox strong{display:block;color:var(--d1);margin-bottom:4px}
-.foot{margin:16px 16px 0;padding:14px 16px;border-radius:24px;background:var(--warm);font-size:14px;color:var(--muted)}
+/* Liste raggruppate */
+.group{display:flex;flex-direction:column;gap:8px}
+.ghead{font-size:13px;font-weight:600;color:var(--sec);padding-left:16px;letter-spacing:.02em;text-transform:uppercase}
+.list{background:var(--card);border-radius:22px;overflow:hidden}
+.row{display:flex;gap:12px;padding:14px 12px 14px 16px;align-items:flex-start;position:relative}
+.row + .row::before{content:"";position:absolute;top:0;left:80px;right:0;height:1px;background:var(--sep)}
+.row.current{background:#FBF7F3}
+.tcol{width:52px;flex:0 0 52px;padding-top:1px}
+.tcol b{display:block;font-size:15px;font-weight:600;color:var(--dc)}
+.tcol small{display:block;font-size:12px;color:var(--sec)}
+.row .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.row h3{font-family:var(--font);letter-spacing:0;font-size:17px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.row .desc{margin:0;font-size:14px;color:var(--sec)}
+.row.done h3{text-decoration:line-through;color:var(--ter)}
+.row.note .tcol b{color:var(--sec);font-weight:500}
+.row.note .body{font-size:15px;color:var(--sec);padding-top:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 11px;border-radius:999px;background:var(--fill);font-size:13px;font-weight:600;border:0;cursor:pointer;white-space:nowrap}
+.chip svg{width:14px;height:14px;flex:0 0 14px}
+.chip.move{font-weight:500;cursor:default;white-space:normal}
+.chip.map{background:var(--greenbg);color:var(--green)}
+.chip.go{background:var(--dc);color:#fff}
+.chip.edit{background:transparent;color:var(--sec);padding:4px 6px}
+.badge{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.badge.pending{background:#FFF4E5;color:#9a5b14}
+.badge.ok{background:var(--greenbg);color:var(--green)}
+.badge.mod{background:var(--fill);color:var(--sec)}
+.flag{margin-top:6px;padding:10px 12px;border-radius:14px;background:#FFF4E5;font-size:14px;color:#5c3a10}
+.flag button{margin-top:8px}
+.check{flex:0 0 44px;width:44px;height:44px;margin:-6px -4px 0 0;border:0;background:transparent;padding:0;display:grid;place-items:center;cursor:pointer}
+.check i{width:28px;height:28px;border-radius:50%;border:2px solid var(--ter);display:grid;place-items:center}
+.check svg{width:16px;height:16px;opacity:0}
+.row.done .check i{background:var(--dc);border-color:var(--dc)}
+.row.done .check svg{opacity:1}
+.foot{padding:14px 16px;border-radius:22px;background:var(--card);font-size:15px;color:var(--sec)}
 
 /* Sezioni */
-.sec-head{margin:24px 16px 0}
-.sec-head h2{font-size:30px;line-height:1.15}
-.sec-head p{margin:6px 0 0;font-size:14px;color:var(--muted)}
-#map,#mapfallback{margin:16px 16px 0;height:380px;border-radius:24px;border:1px solid var(--border);overflow:hidden;background:var(--warm)}
+.sec-head{display:flex;flex-direction:column;gap:4px;padding:calc(20px + env(safe-area-inset-top)) 16px 0}
+.sec-head h1{font-size:34px;line-height:1.1;font-weight:800}
+.sec-head p{margin:0;font-size:15px;color:var(--sec)}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{appearance:none;border:0;border-radius:999px;padding:8px 16px;background:var(--fill);font-size:15px;font-weight:600;cursor:pointer;min-height:38px}
+.filters button[aria-pressed="true"]{background:var(--fc);color:#fff}
+.mapbox{position:relative;height:380px;border-radius:24px;overflow:hidden;background:#EEF1EC}
+#map,#mapfallback{position:absolute;inset:0}
 #mapfallback{display:none}
 #mapfallback svg{width:100%;height:100%;display:block}
-.mapcap{margin:6px 20px 0;font-size:12px;color:var(--muted)}
-.pin{width:28px;height:28px;border-radius:50%;background:var(--accent);border:2px solid #fff;color:#fff;font:700 12px/24px var(--sans);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.pin.sel{width:34px;height:34px;line-height:30px;background:var(--d1);font-size:14px}
+.sheet{position:absolute;left:10px;right:10px;bottom:10px;z-index:500;border-radius:20px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.16);padding:12px 12px 12px 16px;display:none;align-items:center;gap:12px}
+.sheet b{display:block;font-size:17px}
+.sheet span{font-size:14px;color:var(--sec)}
+.sheet .bigbtn{min-height:40px;padding:0 16px;--dc:var(--tint)}
+.mapcap{font-size:12px;color:var(--sec);padding-left:6px}
+.pin{width:28px;height:28px;border-radius:50%;background:#5f7263;border:2px solid #fff;color:#fff;font:700 12px/24px var(--font);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.pin.sel{width:34px;height:34px;line-height:30px;background:#b0704f;font-size:14px}
+.pin.dim{opacity:.35}
 .leaflet-div-icon{background:none;border:none}
-.popcard{margin:12px 16px 0;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:24px;display:none}
-.popcard b{font-family:var(--serif);font-size:20px;font-weight:600}
-.points{margin:12px 16px 0;background:var(--card);border:1px solid var(--border);border-radius:24px;overflow:hidden}
-.pt{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;border-top:1px solid var(--border);cursor:pointer}
-.pt:first-child{border-top:none}
-.pt.sel{background:var(--warm)}
-.pt .num{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
-.pt.sel .num{background:var(--d1)}
-.pt .nm{flex:1;min-width:0;font-size:14px;font-weight:600}
-.pt .wh{display:block;font-size:12px;color:var(--muted);font-weight:400}
-.pt .btn{min-height:34px;padding:4px 12px;font-size:12px;border-color:var(--accent);color:var(--accent-dark)}
+.prow{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;cursor:pointer;position:relative;width:100%;border:0;background:transparent;text-align:left}
+.prow + .prow::before{content:"";position:absolute;top:0;left:56px;right:0;height:1px;background:var(--sep)}
+.prow.sel{background:#FBF7F3}
+.num{flex:0 0 28px;height:28px;border-radius:50%;background:#5f7263;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.prow.sel .num{background:#b0704f}
+.prow .nm{flex:1;min-width:0;font-size:16px}
+.prow .nm small{display:block;font-size:13px;color:var(--sec)}
+.prow a{font-size:15px;font-weight:600;color:var(--tint-dark);padding:8px 4px}
 
-.howto{margin:16px 16px 0;padding:16px;border-radius:24px;background:var(--warm);border:1px solid var(--border);font-size:14px}
-.howto strong{display:block;font-family:var(--serif);font-size:20px;font-weight:600;margin-bottom:4px}
-.remind{margin:12px 16px 0;padding:16px;border-radius:24px;background:var(--card);border:1px solid var(--border);font-size:14px;--dc:var(--accent)}
-.remind strong{display:block;font-family:var(--serif);font-size:20px;font-weight:600}
-.remind p{margin:4px 0 12px;color:var(--muted)}
-.remind .btn{width:100%;min-height:44px;font-size:16px}
-.story{margin:12px 16px 0;background:var(--card);border:1px solid var(--border);border-radius:28px;overflow:hidden}
+.card{background:var(--card);border-radius:22px;padding:14px 16px}
+.card strong{display:block;font-size:17px;font-weight:700;margin-bottom:4px}
+.card p{margin:0;font-size:15px;color:var(--sec)}
+details.card summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:700}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary svg{width:18px;height:18px;transition:transform .2s}
+details[open].card summary svg{transform:rotate(180deg)}
+details.card p{margin-top:6px}
+.remind{display:flex;flex-direction:column;gap:10px}
+.remind .top{display:flex;gap:12px;align-items:flex-start}
+.remind .ic{width:36px;height:36px;border-radius:10px;background:#FF3B30;display:grid;place-items:center;flex:0 0 36px}
+.remind .ic svg{width:20px;height:20px}
+.progress{display:flex;align-items:center;gap:10px;padding:0 4px}
+.progress .bar{flex:1;height:6px;border-radius:3px;background:var(--fill2);overflow:hidden}
+.progress .bar i{display:block;height:100%;background:var(--d1);transition:width .3s}
+.progress span{font-size:13px;font-weight:600;color:var(--sec)}
+.story{background:var(--card);border-radius:24px;overflow:hidden}
 .story img{width:100%;height:auto;background:#2b2826}
-.story .sb{padding:14px 16px 16px}
-.story .lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
-.story h3{font-size:20px;line-height:1.25;margin:4px 0 8px}
-.story p{margin:4px 0 0;font-size:14px;color:var(--muted)}
-.story p b{color:var(--text);font-weight:600}
+.story .sb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.story .lbl{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.story h3{font-size:20px;font-weight:700;line-height:1.25}
+.story p{margin:0;font-size:15px;color:var(--sec)}
+.story p b{color:var(--label);font-weight:600}
+.story .two{margin-top:6px}
 
-/* Navigazione */
-nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
-nav.bottom .in{max-width:768px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
-nav.bottom button{appearance:none;border:0;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--muted);padding:10px 0 12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+/* Avviso vicinanza */
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-140%);transition:transform .35s;z-index:2000;width:min(560px,calc(100% - 24px));display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.toast.show{transform:translate(-50%,0)}
+.toast img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:0 0 44px;background:#2b2826}
+.toast div{flex:1;min-width:0;font-size:13px}
+.toast b{display:block}
+.toast span{color:var(--sec)}
+.toast button{border:0;background:none;font-weight:700;color:var(--d1);font-size:15px;padding:8px;cursor:pointer}
+
+/* Modifica */
+dialog{border:0;padding:0;border-radius:24px;width:min(520px,calc(100% - 24px));background:var(--bg);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog form{padding:18px 16px 16px;display:flex;flex-direction:column;gap:12px}
+dialog h2{font-size:22px;font-weight:800}
+.field{display:flex;flex-direction:column;gap:4px;background:var(--card);border-radius:14px;padding:8px 12px}
+.field label{font-size:12px;font-weight:600;color:var(--sec)}
+.field input,.field textarea{border:0;outline:0;font:inherit;font-size:17px;background:transparent;padding:2px 0;resize:vertical;color:var(--label)}
+.toggle{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:12px;font-size:16px}
+.toggle input{width:22px;height:22px;accent-color:#9a5b14}
+dialog .orig{font-size:13px;color:var(--sec);padding:0 4px}
+dialog .three{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+dialog .bigbtn{--dc:var(--tint)}
+
+/* Barra in basso */
+nav.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:1500;width:min(420px,calc(100% - 40px));height:64px;border-radius:32px;background:rgba(255,255,255,.84);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(0,0,0,.14);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;padding:0 6px}
+nav.bottom button{appearance:none;border:0;background:none;font-size:11px;font-weight:600;color:var(--sec);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;margin:6px 0;border-radius:26px;cursor:pointer}
 nav.bottom button svg{width:24px;height:24px}
-nav.bottom button[aria-current="page"]{color:var(--accent-dark)}
+nav.bottom button[aria-current="page"]{background:rgba(95,114,99,.15);color:var(--tint-dark)}
 section[hidden]{display:none}
-@media (max-width:380px){.summary{grid-template-columns:repeat(3,1fr)}.cover h1{font-size:44px}}
+@media (max-width:370px){.summary{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}.cover h1{font-size:42px}}
 </style>
 </head>
 <body>
@@ -142,57 +215,93 @@ section[hidden]{display:none}
 <section id="sec-giorni">
   <header class="cover">
     <img src="img/copertina.jpg" alt="Varsavia di sera, con la neve sui tetti e le luci di Natale">
-    <div class="cover-inner">
+    <div class="cover-in">
       <div class="kicker">POLONIA · DICEMBRE · NATALE</div>
       <h1>Varsavia</h1>
-      <div class="sub">11 – 13 dicembre 2026 · il nostro weekend</div>
-      <div class="pill-live" aria-live="polite">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
-        <span id="livecount">0 di 0 tappe fatte</span>
+      <div class="when">11 – 13 dicembre 2026 · il nostro weekend</div>
+      <div class="pills">
+        <span class="glass" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><span id="livecount">0 di 0 tappe fatte</span></span>
       </div>
     </div>
   </header>
-  <div class="summary" id="summary"></div>
-  <div class="daytabs" role="tablist" id="daytabs"></div>
-  <div id="dayview"></div>
+  <div class="stack">
+    <div class="summary" id="summary"></div>
+    <div class="seg" role="tablist" aria-label="Giorni" id="daytabs"></div>
+    <div id="nowslot"></div>
+    <div id="dayview" style="display:flex;flex-direction:column;gap:18px"></div>
+  </div>
 </section>
 
 <section id="sec-mappa" hidden>
   <div class="sec-head">
-    <h2>La mappa del viaggio</h2>
+    <h1>La mappa del viaggio</h1>
     <p>Tutti i punti che visiterai, numerati in ordine di visita. Tocca un numero nell'elenco per vederlo sulla mappa.</p>
   </div>
-  <div id="map" role="region" aria-label="Mappa interattiva"></div>
-  <div id="mapfallback" role="img" aria-label="Mappa statica dei 26 punti"></div>
-  <div class="mapcap" id="mapcap">Mappa © contributori di <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
-  <div class="popcard" id="popcard" aria-live="polite"></div>
-  <div class="points" id="points"></div>
-  <p class="mapcap" style="margin-bottom:8px">* MUR MUR alle 13:00: orario richiesto al ristorante, in attesa di conferma.</p>
+  <div class="stack">
+    <div class="filters" id="filters" role="group" aria-label="Filtra per giorno"></div>
+    <div class="mapbox">
+      <div id="map" role="region" aria-label="Mappa interattiva"></div>
+      <div id="mapfallback" role="img" aria-label="Mappa statica dei 26 punti"></div>
+      <div class="sheet" id="sheet" aria-live="polite"></div>
+    </div>
+    <div class="mapcap" id="mapcap">Mappa © contributori di <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="text-decoration:underline">OpenStreetMap</a></div>
+    <div class="group">
+      <div class="ghead" id="plisthead">Tutti i 26 punti</div>
+      <div class="list" id="points"></div>
+    </div>
+    <p class="mapcap" id="murnote">* MUR MUR alle 13:00: orario richiesto al ristorante, in attesa di conferma.</p>
+  </div>
 </section>
 
 <section id="sec-storie" hidden>
   <div class="sec-head">
-    <h2>Le scritte per le storie</h2>
+    <h1>Le scritte per le storie</h1>
     <p>Le tue 10 scritte bianche, abbinate ai momenti del viaggio — con l'esempio della foto da scattare.</p>
   </div>
-  <div class="howto"><strong>Come usarle</strong>Sono bianche: spariscono sulla neve e sul cielo chiaro. Mettile solo su foto con lo sfondo scuro — sera, luci di Natale, tavoli di legno, cappotto scuro — oppure aggiungi una leggera ombra dietro la scritta su Instagram. Una sola scritta per storia, al centro o in basso, senza coprire volti e piatti. Scatta in verticale 9:16 e lascia lo spazio libero dove andrà la scritta.</div>
-  <div class="remind">
-    <strong>Promemoria per le storie</strong>
-    <p>Un avviso sul telefono per ognuno dei 10 momenti, all'ora del programma. Funziona anche con l'app chiusa: tocca il pulsante e conferma "Aggiungi" nel calendario.</p>
-    <a class="btn fill" href="promemoria-storie.ics">Attiva i promemoria</a>
+  <div class="stack">
+    <details class="card" open>
+      <summary>Come usarle <svg viewBox="0 0 24 24" fill="none" stroke="rgba(60,60,67,.5)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></summary>
+      <p>Sono bianche: spariscono sulla neve e sul cielo chiaro. Mettile solo su foto con lo sfondo scuro — sera, luci di Natale, tavoli di legno, cappotto scuro — oppure aggiungi una leggera ombra dietro la scritta su Instagram. Una sola scritta per storia, al centro o in basso, senza coprire volti e piatti. Scatta in verticale 9:16 e lascia lo spazio libero dove andrà la scritta.</p>
+    </details>
+    <div class="card remind">
+      <div class="top">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+        <div><strong>Promemoria per le storie</strong><p>Un avviso sul telefono per ognuno dei 10 momenti, all'ora del programma. Funziona anche con l'app chiusa: tocca il pulsante e conferma "Aggiungi" nel calendario.</p></div>
+      </div>
+      <a class="bigbtn dark" href="promemoria-storie.ics">Attiva i promemoria</a>
+      <button class="bigbtn" id="geobtn" type="button">Avvisami quando sono vicina</button>
+      <p id="geostate" style="font-size:13px">Con l'app aperta: quando arrivi vicino a un punto da storia compare un avviso qui in alto. La posizione resta sul telefono.</p>
+    </div>
+    <div class="progress"><div class="bar"><i id="pbar" style="width:0"></i></div><span id="ptext">0 di 10 pubblicate</span></div>
+    <div id="stories" style="display:flex;flex-direction:column;gap:14px"></div>
+    <p class="foot">Ultima storia di venerdì: riusa «postcard from WARSAW» come copertina dell'highlight «WARSAW ❄️».</p>
   </div>
-  <div id="stories"></div>
-  <p class="foot">Ultima storia di venerdì: riusa «postcard from WARSAW» come copertina dell'highlight «WARSAW ❄️».</p>
 </section>
 
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="editdlg" aria-labelledby="edittitle">
+  <form method="dialog" id="editform">
+    <h2 id="edittitle">Modifica tappa</h2>
+    <div class="field"><label for="f-t">Orario</label><input id="f-t" autocomplete="off"></div>
+    <div class="field"><label for="f-n">Nome</label><input id="f-n" autocomplete="off"></div>
+    <div class="field"><label for="f-d">Nota</label><textarea id="f-d" rows="3"></textarea></div>
+    <label class="toggle" for="f-p">Da confermare<input type="checkbox" id="f-p"></label>
+    <div class="orig" id="f-orig"></div>
+    <div class="three">
+      <button class="bigbtn" type="button" id="f-reset">Ripristina originale</button>
+      <button class="bigbtn fill" type="submit" id="f-save" value="save">Salva</button>
+    </div>
+    <button class="bigbtn" type="submit" value="cancel" style="background:transparent;color:var(--sec)">Annulla</button>
+  </form>
+</dialog>
+
 <nav class="bottom" aria-label="Sezioni">
-  <div class="in">
-    <button data-sec="giorni" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Giorni</button>
-    <button data-sec="mappa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Mappa</button>
-    <button data-sec="storie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18.5h4"/><path d="m12 7 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 13.2 9.5 14.6l.6-2.8L8 9.9l2.8-.3z"/></svg>Storie</button>
-  </div>
+  <button data-sec="giorni" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Giorni</button>
+  <button data-sec="mappa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Mappa</button>
+  <button data-sec="storie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18.5h4"/></svg>Storie</button>
 </nav>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -211,70 +320,82 @@ const LL = {
   amar:[52.23182,20.99103], lazienki:[52.21262,21.03395], palac:[52.21506,21.03581], bambino:[52.22679,21.01756],
   zapiecek:[52.23180,21.01963]
 };
+/* Punto della mappa (1–26) collegato a ogni luogo */
+const PT = {waw:1,hotel:2,castello:3,zamkowy:3,cattedrale:4,campana:4,rynek:5,gosciniec:6,krasinskich:7,barbakan:8,nowemiasto:9,bulwary:10,fontanny:11,krakowskie:12,nowyswiat:13,trzechkrzyzy:14,defilad:15,pkin:15,loulou:16,politechnika:17,koszyki:18,zlote:19,murmur:20,highline:21,browary:22,norblin:23,amar:23,lazienki:24,palac:24,bambino:25,zapiecek:26};
 const WALK = "A piedi";
 const DAYS = [
- { id:"ven", date:"2026-12-11", tab:"Venerdì 11", label:"Giorno 1 · Venerdì 11 dicembre", color:"#b0704f", banner:"img/giorno-1.jpg",
+ { id:"ven", date:"2026-12-11", short:"Ven 11", label:"Venerdì 11 dicembre", color:"#b0704f", banner:"img/giorno-1.jpg",
    bannerAlt:"Il Castello Reale e la Colonna di Sigismondo",
    title:"Centro storico, luoghi iconici e Natale", intro:"Dal Castello alla Città Vecchia, poi luminarie e mercatini.",
    items:[
-    {t:"08:15", n:"Arrivo a WAW", d:"Ritiro bagagli, poi Bolt in hotel", ll:"waw"},
-    {t:"09:15", n:"Hotel ibis budget", d:"Deposito zaini alla reception", m:"Bolt dall'aeroporto", ll:"hotel"},
-    {t:"10:15–11:15", n:"Castello Reale", d:"Interni: sale reali e Sala del Trono · aperto 10:00–17:00", m:"Bolt verso il centro alle 09:40 · scendete a Plac Zamkowy", ll:"castello"},
-    {t:"11:15–11:30", n:"Plac Zamkowy e Colonna di Sigismondo", d:"Foto con il Castello e l'albero di Natale", m:WALK, ll:"zamkowy"},
-    {t:"11:30–11:45", n:"Cattedrale di San Giovanni", d:"Chiesa gotica nel centro storico", m:WALK, ll:"cattedrale"},
-    {t:"11:45–12:00", n:"Campana dei Desideri – Kanonia", d:"Girale intorno 3 volte, esprimi un desiderio", m:WALK, ll:"campana"},
-    {t:"12:00–12:30", n:"Rynek Starego Miasta", d:"Piazza medievale, case colorate e Sirena di Varsavia", m:WALK, ll:"rynek"},
-    {t:"12:30–13:30", n:"Gościniec Polskie Pierogi – Podwale 19", d:"Pranzo: pierogi, żurek e piatti tradizionali", m:WALK, ll:"gosciniec"},
-    {t:"13:30–13:50", n:"Plac Krasińskich e Monumento all'Insurrezione", d:"Monumento alla rivolta di Varsavia del 1944", m:WALK, ll:"krasinskich"},
-    {t:"13:50–14:15", n:"Barbacane e mura medievali", d:"Porta fortificata e resti delle mura", m:WALK, ll:"barbakan"},
-    {t:"14:15–14:45", n:"Via Freta e Rynek Nowego Miasta", d:"Passeggiata nella Città Nuova", m:WALK, ll:"nowemiasto"},
-    {t:"14:45–15:40", n:"Lungofiume della Vistola", d:"Passeggiata panoramica e foto sul fiume", m:WALK, ll:"bulwary"},
-    {t:"16:00–16:15", n:"Multimedia Fountain Park", d:"Spettacolo di luci e musica · anche 17:00, 18:00, 19:00, 20:00", m:WALK, ll:"fontanny"},
-    {t:"16:35–17:05", n:"Krakowskie Przedmieście", d:"Strada Reale e decorazioni natalizie", m:WALK, ll:"krakowskie"},
-    {t:"17:05–17:30", n:"Nowy Świat", d:"Via elegante, negozi, caffè e luminarie", m:WALK, ll:"nowyswiat"},
-    {t:"17:30–17:45", n:"Plac Trzech Krzyży", d:"Piazza delle Tre Croci e chiesa di Sant'Alessandro", m:WALK, ll:"trzechkrzyzy"},
-    {t:"17:45–18:35", n:"Mercatino di Natale – Plac Defilad", d:"Bancarelle e bevande calde · aperto 11:00–22:00", m:WALK, ll:"defilad"},
-    {t:"18:35–18:50", n:"Park Świętokrzyski", d:"Giardino di installazioni luminose, vicino al mercatino", m:WALK, ll:"swietokrzyski"},
-    {t:"19:30", n:"Cena LOU LOU, Kolejowa 43A", d:"Cena sponsorizzata · dite il vostro nome all'arrivo", m:"Bolt verso il ristorante, 18:50–19:20", ll:"loulou"},
+    {sec:"Mattina — dal Castello alla Città Vecchia"},
+    {id:"waw1", t:"08:15", n:"Arrivo a WAW", d:"Ritiro bagagli, poi Bolt in hotel", ll:"waw"},
+    {id:"hotel", t:"09:15", n:"Hotel ibis budget", d:"Deposito zaini alla reception", m:"Bolt dall'aeroporto", ll:"hotel"},
+    {id:"castello", t:"10:15–11:15", n:"Castello Reale", d:"Interni: sale reali e Sala del Trono · aperto 10:00–17:00", m:"Bolt verso il centro alle 09:40 · scendete a Plac Zamkowy", ll:"castello"},
+    {id:"zamkowy", t:"11:15–11:30", n:"Plac Zamkowy e Colonna di Sigismondo", d:"Foto con il Castello e l'albero di Natale", m:WALK, ll:"zamkowy"},
+    {id:"cattedrale", t:"11:30–11:45", n:"Cattedrale di San Giovanni", d:"Chiesa gotica nel centro storico", m:WALK, ll:"cattedrale"},
+    {id:"campana", t:"11:45–12:00", n:"Campana dei Desideri – Kanonia", d:"Girale intorno 3 volte, esprimi un desiderio", m:WALK, ll:"campana"},
+    {id:"rynek", t:"12:00–12:30", n:"Rynek Starego Miasta", d:"Piazza medievale, case colorate e Sirena di Varsavia", m:WALK, ll:"rynek"},
+    {id:"gosciniec", t:"12:30–13:30", n:"Gościniec Polskie Pierogi – Podwale 19", d:"Pranzo: pierogi, żurek e piatti tradizionali", m:WALK, ll:"gosciniec"},
+    {sec:"Pomeriggio — passeggiata storica"},
+    {id:"krasinskich", t:"13:30–13:50", n:"Plac Krasińskich e Monumento all'Insurrezione", d:"Monumento alla rivolta di Varsavia del 1944", m:WALK, ll:"krasinskich"},
+    {id:"barbakan", t:"13:50–14:15", n:"Barbacane e mura medievali", d:"Porta fortificata e resti delle mura", m:WALK, ll:"barbakan"},
+    {id:"freta", t:"14:15–14:45", n:"Via Freta e Rynek Nowego Miasta", d:"Passeggiata nella Città Nuova", m:WALK, ll:"nowemiasto"},
+    {id:"vistola", t:"14:45–15:40", n:"Lungofiume della Vistola", d:"Passeggiata panoramica e foto sul fiume", m:WALK, ll:"bulwary"},
+    {sec:"Sera — luminarie e mercatini"},
+    {id:"fontanne", t:"16:00–16:15", n:"Multimedia Fountain Park", d:"Spettacolo di luci e musica · anche 17:00, 18:00, 19:00, 20:00", m:WALK, ll:"fontanny"},
+    {id:"krakowskie", t:"16:35–17:05", n:"Krakowskie Przedmieście", d:"Strada Reale e decorazioni natalizie", m:WALK, ll:"krakowskie"},
+    {id:"nowyswiat", t:"17:05–17:30", n:"Nowy Świat", d:"Via elegante, negozi, caffè e luminarie", m:WALK, ll:"nowyswiat"},
+    {id:"trzechkrzyzy", t:"17:30–17:45", n:"Plac Trzech Krzyży", d:"Piazza delle Tre Croci e chiesa di Sant'Alessandro", m:WALK, ll:"trzechkrzyzy"},
+    {id:"mercatino", t:"17:45–18:35", n:"Mercatino di Natale – Plac Defilad", d:"Bancarelle e bevande calde · aperto 11:00–22:00", m:WALK, ll:"defilad"},
+    {id:"swietokrzyski", t:"18:35–18:50", n:"Park Świętokrzyski", d:"Giardino di installazioni luminose, vicino al mercatino", m:WALK, ll:"swietokrzyski"},
+    {id:"loulou", t:"19:30", n:"Cena LOU LOU, Kolejowa 43A", d:"Cena sponsorizzata · dite il vostro nome all'arrivo", m:"Bolt verso il ristorante, 18:50–19:20", ll:"loulou"},
     {note:true, t:"21:30 circa", n:"Rientro in hotel in Bolt"}
    ],
    footer:"Meteo: freddo, possibili nevicate, temperature intorno o sotto lo zero. Cappotto caldo, guanti, sciarpa e scarpe impermeabili con suola antiscivolo."
  },
- { id:"sab", date:"2026-12-12", tab:"Sabato 12", label:"Giorno 2 · Sabato 12 dicembre", color:"#5b7186", banner:"img/giorno-2.jpg",
+ { id:"sab", date:"2026-12-12", short:"Sab 12", label:"Sabato 12 dicembre", color:"#5b7186", banner:"img/giorno-2.jpg",
    bannerAlt:"Lo skyline di Varsavia con il Palazzo della Cultura al tramonto",
    title:"Politecnico, architettura e skyline", intro:"Mattina al Politecnico e a Hala Koszyki, pranzo da MUR MUR, terrazza Highline.",
    items:[
+    {sec:"Mattina — Politecnico e centro moderno"},
     {note:true, t:"08:00–08:40", n:"Colazione in hotel"},
-    {t:"09:00–09:40", n:"Politecnico di Varsavia", d:"Facciata monumentale e foto · gli interni vanno verificati sul posto", m:"Bolt verso il Politecnico, 08:40–09:00", ll:"politechnika"},
-    {t:"09:45–10:15", n:"Hala Koszyki", d:"Mercato coperto, giro e foto degli interni", m:WALK, ll:"koszyki"},
-    {t:"10:30–10:50", n:"Kazimierza Brokla", d:"Spot fotografico con il Palazzo della Cultura sullo sfondo", m:"Bolt verso il Palazzo della Cultura, 10:15–10:30", ll:"brokla"},
-    {t:"10:50–11:05", n:"Palazzo della Cultura e della Scienza", d:"Foto esterne e della piazza", m:WALK, ll:"pkin"},
-    {t:"11:05–11:20", n:"Złote Tarasy", d:"Centro commerciale, copertura in vetro ondulata", m:WALK, ll:"zlote"},
-    {t:"11:20–12:00", n:"Żabka e tempo libero", d:"Snack polacchi: kabanosy, Prince Polo, Tymbark, pączek", m:WALK},
-    {t:"12:00–12:50", n:"Passeggiata su Chmielna", d:"Negozi e foto, verso il ristorante", m:WALK, q:"Chmielna, Warszawa"},
-    {t:"13:00–14:00", n:"Pranzo MUR MUR, Chmielna 108 *", d:"Pranzo sponsorizzato · tavolo vicino alla finestra, se possibile", m:WALK, ll:"murmur", murmur:true},
-    {t:"14:15–15:30", n:"Highline Warsaw, Chmielna 69", d:"Terrazza al 53° piano, vista a 360° · biglietti già comprati", m:"A piedi · uscita da MUR MUR alle 14:10, 3 minuti (180 m)", ll:"highline"},
-    {t:"15:45–16:15", n:"Browary Warszawskie", d:"Ex birrificio: locali e architettura industriale", m:WALK, ll:"browary"},
-    {t:"16:30–19:45", n:"Fabryka Norblina", d:"Ex fabbrica: negozi, locali e aree gastronomiche", m:WALK, ll:"norblin"},
-    {t:"20:30", n:"Cena Amar Beirut, Żelazna 51/53", d:"Cena sponsorizzata · nello stesso complesso di Norblina", m:WALK, ll:"amar"},
+    {id:"politecnico", t:"09:00–09:40", n:"Politecnico di Varsavia", d:"Facciata monumentale e foto · gli interni vanno verificati sul posto", m:"Bolt verso il Politecnico, 08:40–09:00", ll:"politechnika"},
+    {id:"koszyki", t:"09:45–10:15", n:"Hala Koszyki", d:"Mercato coperto, giro e foto degli interni", m:WALK, ll:"koszyki"},
+    {id:"brokla", t:"10:30–10:50", n:"Kazimierza Brokla", d:"Spot fotografico con il Palazzo della Cultura sullo sfondo", m:"Bolt verso il Palazzo della Cultura, 10:15–10:30", ll:"brokla"},
+    {id:"pkin", t:"10:50–11:05", n:"Palazzo della Cultura e della Scienza", d:"Foto esterne e della piazza", m:WALK, ll:"pkin"},
+    {id:"zlote", t:"11:05–11:20", n:"Złote Tarasy", d:"Centro commerciale, copertura in vetro ondulata", m:WALK, ll:"zlote"},
+    {id:"zabka", t:"11:20–12:00", n:"Żabka e tempo libero", d:"Snack polacchi: kabanosy, Prince Polo, Tymbark, pączek", m:WALK},
+    {id:"chmielna", t:"12:00–12:50", n:"Passeggiata su Chmielna", d:"Negozi e foto, verso il ristorante", m:WALK, q:"Chmielna, Warszawa"},
+    {sec:"Pranzo e terrazza — l'ora che conta"},
+    {id:"murmur", t:"13:00–14:00", n:"Pranzo MUR MUR, Chmielna 108", d:"Pranzo sponsorizzato · tavolo vicino alla finestra, se possibile", m:WALK, ll:"murmur", pending:true,
+     pendingNote:"Orario richiesto al ristorante, in attesa di conferma. Alle 12:20 era ancora colazione: il menù leggero parte dalle 12:00, quello principale dalle 13:15.",
+     flag:"Uscite entro le 14:10 per arrivare puntuali a Highline Warsaw alle 14:15 (biglietti già comprati): sono 3 minuti a piedi, circa 180 metri."},
+    {id:"highline", t:"14:15–15:30", n:"Highline Warsaw, Chmielna 69", d:"Terrazza al 53° piano, vista a 360° · biglietti già comprati", m:"A piedi · uscita da MUR MUR alle 14:10, 3 minuti (180 m)", ll:"highline"},
+    {sec:"Pomeriggio e sera — quartiere Wola"},
+    {id:"browary", t:"15:45–16:15", n:"Browary Warszawskie", d:"Ex birrificio: locali e architettura industriale", m:WALK, ll:"browary"},
+    {id:"norblin", t:"16:30–19:45", n:"Fabryka Norblina", d:"Ex fabbrica: negozi, locali e aree gastronomiche", m:WALK, ll:"norblin"},
+    {id:"amar", t:"20:30", n:"Cena Amar Beirut, Żelazna 51/53", d:"Cena sponsorizzata · nello stesso complesso di Norblina", m:WALK, ll:"amar"},
     {note:true, t:"22:30 circa", n:"Bolt per rientrare in hotel"}
    ],
-   warn:"MUR MUR e Highline distano solo 180 m, 3 minuti a piedi: non serve Bolt tra pranzo e terrazza. Uscite da MUR MUR entro le 14:10: i biglietti Highline sono per le 14:15 e bisogna essere puntuali. Il tramonto è intorno alle 15:22, quindi alle 14:15 c'è ancora luce.",
-   footer:"* MUR MUR ore 13:00: orario richiesto al ristorante, in attesa di conferma. Alle 12:20 era ancora colazione: il menù leggero parte dalle 12:00, quello principale dalle 13:15."
+   warn:"MUR MUR e Highline distano solo 180 m, 3 minuti a piedi: non serve Bolt tra pranzo e terrazza. Uscite da MUR MUR entro le 14:10: i biglietti Highline sono per le 14:15 e bisogna essere puntuali. Il tramonto è intorno alle 15:22, quindi alle 14:15 c'è ancora luce."
  },
- { id:"dom", date:"2026-12-13", tab:"Domenica 13", label:"Giorno 3 · Domenica 13 dicembre", color:"#7d5a6e", banner:"img/giorno-3.jpg",
+ { id:"dom", date:"2026-12-13", short:"Dom 13", label:"Domenica 13 dicembre", color:"#7d5a6e", banner:"img/giorno-3.jpg",
    bannerAlt:"Il Palazzo sull'Isola nel parco Łazienki",
    title:"Parco reale, cucina polacca e rientro", intro:"Łazienki al mattino, due esperienze polacche a pranzo, volo nel pomeriggio.",
    items:[
+    {sec:"Mattina — Łazienki Królewskie"},
     {note:true, t:"08:00–08:45", n:"Colazione in hotel"},
     {note:true, t:"08:45–09:00", n:"Check-out · portate gli zaini con voi, se possibile"},
-    {t:"09:20–10:00", n:"Łazienki Królewskie", d:"Laghetti, ponticelli, giardini, statue e scoiattoli", m:"Bolt verso il parco, 09:00–09:20", ll:"lazienki"},
-    {t:"10:00–11:00", n:"Pałac na Wyspie – Palazzo sull'Isola", d:"Palazzo neoclassico sul lago · aperto 10:00–16:00", m:WALK, ll:"palac"},
+    {id:"lazienki", t:"09:20–10:00", n:"Łazienki Królewskie", d:"Laghetti, ponticelli, giardini, statue e scoiattoli", m:"Bolt verso il parco, 09:00–09:20", ll:"lazienki"},
+    {id:"palac", t:"10:00–11:00", n:"Pałac na Wyspie – Palazzo sull'Isola", d:"Palazzo neoclassico sul lago · aperto 10:00–16:00", m:WALK, ll:"palac"},
     {note:true, t:"11:00–11:30", n:"Ultima passeggiata nel parco · uscita verso Bar Bambino"},
-    {t:"11:45–12:20", n:"Bar Bambino – Hoża 19", d:"Bar mleczny: zuppa, piatto tipico o pierogi · 09:00–18:00", m:"Bolt verso Bar Bambino, 11:30–11:45", ll:"bambino"},
-    {t:"12:35–13:20", n:"Zapiecek – Aleje Jerozolimskie 28", d:"Pierogi ruskie, di carne o fritti · condividete una porzione", m:WALK, ll:"zapiecek"},
+    {sec:"Pranzo — due esperienze polacche"},
+    {id:"bambino", t:"11:45–12:20", n:"Bar Bambino – Hoża 19", d:"Bar mleczny: zuppa, piatto tipico o pierogi · 09:00–18:00", m:"Bolt verso Bar Bambino, 11:30–11:45", ll:"bambino"},
+    {id:"zapiecek", t:"12:35–13:20", n:"Zapiecek – Aleje Jerozolimskie 28", d:"Pierogi ruskie, di carne o fritti · condividete una porzione", m:WALK, ll:"zapiecek"},
+    {sec:"Rientro"},
     {note:true, t:"13:20–13:45", n:"Passeggiata e recupero zaini, se lasciati in deposito"},
-    {t:"14:15–14:30", n:"Arrivo all'aeroporto Chopin (WAW)", d:"Margine per check-in e controlli · volo Wizz Air W61339 per Bari alle 17:30, arrivo 19:35", m:"Bolt verso l'aeroporto Chopin, 13:45–14:15", ll:"waw"}
+    {id:"waw2", t:"14:15–14:30", n:"Arrivo all'aeroporto Chopin (WAW)", d:"Margine per check-in e controlli · volo Wizz Air W61339 per Bari alle 17:30, arrivo 19:35", m:"Bolt verso l'aeroporto Chopin, 13:45–14:15", ll:"waw"}
    ]
  }
 ];
@@ -288,171 +409,288 @@ const POINTS = [
  [13,"Nowy Świat","nowyswiat","Ven 17:05"],[14,"Plac Trzech Krzyży","trzechkrzyzy","Ven 17:30"],
  [15,"Palazzo della Cultura e Plac Defilad","pkin","Ven 17:45 · Sab 10:30"],[16,"LOU LOU eatery","loulou","Ven 19:30"],
  [17,"Politecnico","politechnika","Sab 09:00"],[18,"Hala Koszyki","koszyki","Sab 09:45"],
- [19,"Złote Tarasy","zlote","Sab 11:05"],[20,"MUR MUR","murmur","Sab 13:00 *"],
+ [19,"Złote Tarasy","zlote","Sab 11:05"],[20,"MUR MUR","murmur","Sab 13:00"],
  [21,"Highline Warsaw","highline","Sab 14:15"],[22,"Browary Warszawskie","browary","Sab 15:45"],
  [23,"Fabryka Norblina e Amar Beirut","norblin","Sab 16:30 · 20:30"],[24,"Łazienki, Palazzo sull'Isola","palac","Dom 09:20"],
  [25,"Bar Bambino","bambino","Dom 11:45"],[26,"Zapiecek","zapiecek","Dom 12:35"]
 ];
+/* Percorso di ogni giorno sulla mappa (punti in ordine di visita) */
+const ROUTE = { ven:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], sab:[17,18,15,19,20,21,22,23], dom:[24,25,26,1] };
 const STORIES = [
- {img:1, alt:"just landed in", day:"Venerdì 11 · arrivo", c:"#b0704f", title:"Appena arrivate, in aeroporto o in aereo.", shot:"finestrino dell'aereo, corridoio dell'aeroporto o valigia in mano — sfondo scuro, sedili o vetri.", tip:"Mettila in basso: lascia libero il centro della foto."},
- {img:2, alt:"postcard from WARSAW", day:"Venerdì 11 · mattina", c:"#b0704f", title:"Plac Zamkowy e Castello Reale, 10:15–11:30.", shot:"la piazza con l'albero di Natale e la Colonna di Sigismondo, inquadra dal basso con il Castello dietro.", tip:"Luce del giorno: va bene anche su foto chiare, ma meglio con il Castello scuro sullo sfondo."},
- {img:3, alt:"Scritta per le luminarie e il mercatino di Natale", day:"Venerdì 11 · sera", c:"#b0704f", title:"Luminarie e mercatino di Natale, 17:45–18:35.", shot:"le bancarelle e le luci di Plac Defilad di sera, con le decorazioni alle spalle.", tip:"Foto di sera: è qui che la scritta bianca si legge meglio."},
- {img:4, alt:"Scritta per la cena da LOU LOU", day:"Venerdì 11 · cena", c:"#b0704f", title:"Cena da LOU LOU, Kolejowa 43A, 19:30.", shot:"il tavolo apparecchiato e i piatti, con le luci calde del locale sullo sfondo.", tip:"Non coprire i piatti: metti la scritta in alto, sopra il tavolo."},
- {img:5, alt:"cheers to tonight", day:"Venerdì 11 · cena", c:"#b0704f", title:"Brindisi da LOU LOU, dopo cena.", shot:"i bicchieri alzati, con il locale scuro dietro e le luci sfocate.", tip:"Un brindisi, una storia: tieni la scritta bassa, sotto i bicchieri."},
- {img:6, alt:"Scritta per il Politecnico e Hala Koszyki", day:"Sabato 12 · mattina", c:"#5b7186", title:"Politecnico e Hala Koszyki, 09:00–10:15.", shot:"la facciata del Politecnico o gli interni di Hala Koszyki, con le arcate e le luci calde.", tip:"Mattina luminosa: scegli uno sfondo scuro, come la facciata o un angolo in ombra."},
- {img:7, alt:"A postcard from Winter", day:"Sabato 12 · mattina", c:"#5b7186", title:"Palazzo della Cultura, 10:30–11:05.", shot:"il Palazzo sullo sfondo da Kazimierza Brokla, con il cielo o la facciata scura dietro la scritta.", tip:"Il francobollo con il Palazzo sta bene in un angolo: non metterlo al centro della foto."},
- {img:8, alt:"a table for two", day:"Sabato 12 · pranzo", c:"#5b7186", title:"Pranzo da MUR MUR, Chmielna 108, 13:00 *.", shot:"i piatti appena serviti, tavolo vicino alla finestra, con l'atmosfera del locale.", tip:"Per MUR MUR: foto luminose, non troppo scure, piatti subito dopo che arrivano — come ti hanno chiesto loro."},
- {img:9, alt:"Scritta per la cena da Amar Beirut", day:"Sabato 12 · cena", c:"#5b7186", title:"Cena da Amar Beirut, Żelazna 51/53, 20:30.", shot:"i piatti libanesi sul tavolo di legno scuro, con le luci calde del locale.", tip:"Il legno scuro è lo sfondo perfetto per questa scritta bianca."},
- {img:10, alt:"Winter WONDERLAND", day:"Domenica 13 · mattina", c:"#7d5a6e", title:"Łazienki Królewskie con la neve, 09:20–11:00.", shot:"il Palazzo sull'Isola sul lago, con gli alberi e la neve — ma la scritta va sulla parte scura della foto.", tip:"Sulla neve sparisce: mettila sugli alberi scuri o aggiungi un'ombra dietro la scritta su Instagram."}
+ {id:1, ll:"waw", day:"ven", alt:"just landed in", lbl:"Venerdì 11 · arrivo", c:"#b0704f", title:"Appena arrivate, in aeroporto o in aereo.", shot:"finestrino dell'aereo, corridoio dell'aeroporto o valigia in mano — sfondo scuro, sedili o vetri.", tip:"Mettila in basso: lascia libero il centro della foto."},
+ {id:2, ll:"zamkowy", day:"ven", alt:"postcard from WARSAW", lbl:"Venerdì 11 · mattina", c:"#b0704f", title:"Plac Zamkowy e Castello Reale, 10:15–11:30.", shot:"la piazza con l'albero di Natale e la Colonna di Sigismondo, inquadra dal basso con il Castello dietro.", tip:"Luce del giorno: va bene anche su foto chiare, ma meglio con il Castello scuro sullo sfondo."},
+ {id:3, ll:"defilad", day:"ven", alt:"Scritta per le luminarie e il mercatino di Natale", lbl:"Venerdì 11 · sera", c:"#b0704f", title:"Luminarie e mercatino di Natale, 17:45–18:35.", shot:"le bancarelle e le luci di Plac Defilad di sera, con le decorazioni alle spalle.", tip:"Foto di sera: è qui che la scritta bianca si legge meglio."},
+ {id:4, ll:"loulou", day:"ven", alt:"Scritta per la cena da LOU LOU", lbl:"Venerdì 11 · cena", c:"#b0704f", title:"Cena da LOU LOU, Kolejowa 43A, 19:30.", shot:"il tavolo apparecchiato e i piatti, con le luci calde del locale sullo sfondo.", tip:"Non coprire i piatti: metti la scritta in alto, sopra il tavolo."},
+ {id:5, ll:"loulou", day:"ven", alt:"cheers to tonight", lbl:"Venerdì 11 · cena", c:"#b0704f", title:"Brindisi da LOU LOU, dopo cena.", shot:"i bicchieri alzati, con il locale scuro dietro e le luci sfocate.", tip:"Un brindisi, una storia: tieni la scritta bassa, sotto i bicchieri."},
+ {id:6, ll:"politechnika", day:"sab", alt:"Scritta per il Politecnico e Hala Koszyki", lbl:"Sabato 12 · mattina", c:"#5b7186", title:"Politecnico e Hala Koszyki, 09:00–10:15.", shot:"la facciata del Politecnico o gli interni di Hala Koszyki, con le arcate e le luci calde.", tip:"Mattina luminosa: scegli uno sfondo scuro, come la facciata o un angolo in ombra."},
+ {id:7, ll:"brokla", day:"sab", alt:"A postcard from Winter", lbl:"Sabato 12 · mattina", c:"#5b7186", title:"Palazzo della Cultura, 10:30–11:05.", shot:"il Palazzo sullo sfondo da Kazimierza Brokla, con il cielo o la facciata scura dietro la scritta.", tip:"Il francobollo con il Palazzo sta bene in un angolo: non metterlo al centro della foto."},
+ {id:8, ll:"murmur", day:"sab", alt:"a table for two", lbl:"Sabato 12 · pranzo", c:"#5b7186", title:"Pranzo da MUR MUR, Chmielna 108, 13:00 *.", shot:"i piatti appena serviti, tavolo vicino alla finestra, con l'atmosfera del locale.", tip:"Per MUR MUR: foto luminose, non troppo scure, piatti subito dopo che arrivano — come ti hanno chiesto loro."},
+ {id:9, ll:"amar", day:"sab", alt:"Scritta per la cena da Amar Beirut", lbl:"Sabato 12 · cena", c:"#5b7186", title:"Cena da Amar Beirut, Żelazna 51/53, 20:30.", shot:"i piatti libanesi sul tavolo di legno scuro, con le luci calde del locale.", tip:"Il legno scuro è lo sfondo perfetto per questa scritta bianca."},
+ {id:10, ll:"palac", day:"dom", alt:"Winter WONDERLAND", lbl:"Domenica 13 · mattina", c:"#7d5a6e", title:"Łazienki Królewskie con la neve, 09:20–11:00.", shot:"il Palazzo sull'Isola sul lago, con gli alberi e la neve — ma la scritta va sulla parte scura della foto.", tip:"Sulla neve sparisce: mettila sugli alberi scuri o aggiungi un'ombra dietro la scritta su Instagram."}
 ];
 
 /* ---------- Utilità ---------- */
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const mapsUrl = it => it.ll ? `https://www.google.com/maps/search/?api=1&query=${LL[it.ll].join(",")}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.q)}`;
-const dirUrl  = it => it.ll ? `https://www.google.com/maps/dir/?api=1&destination=${LL[it.ll].join(",")}&travelmode=walking` : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(it.q)}&travelmode=walking`;
-const ICON_CAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="16" r="1"/><circle cx="16.5" cy="16" r="1"/></svg>';
-const ICON_WALK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m9 21 2-6 3 3v3M7 12l3-4 4 1 2 3M10 8l1 7"/></svg>';
-const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dest = it => it.ll ? LL[it.ll].join(",") : encodeURIComponent(it.q);
+const mapsUrl = it => `https://www.google.com/maps/search/?api=1&query=${dest(it)}`;
+const dirUrl  = it => `https://www.google.com/maps/dir/?api=1&destination=${dest(it)}&travelmode=walking`;
+const I = {
+ car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="16" r="1"/><circle cx="16.5" cy="16" r="1"/></svg>',
+ walk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="m9 21 2-6 3 3v3M7 12l3-4 4 1 2 3M10 8l1 7"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ checkc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/></svg>',
+ pencil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'
+};
 
-DAYS.forEach(d => d.items.forEach((it,i) => { it.key = d.id+"-"+i; }));
-const stopsOf = d => d.items.filter(it => !it.note);
+/* Salvataggi: solo nel browser di chi guarda */
+function load(k, def){ try { return JSON.parse(localStorage.getItem(k) || "null") || def; } catch(e){ return def; } }
+function store(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+let done  = load("varsavia-2026-spunte-v2", {});
+let edits = load("varsavia-2026-modifiche", {});
+let posted = load("varsavia-2026-storie", {});
+
+DAYS.forEach(d => d.items.forEach(it => { if (it.id) it.key = d.id + "-" + it.id; }));
+const view = it => { const e = edits[it.key] || {}; return { ...it, t: e.t ?? it.t, n: e.n ?? it.n, d: e.d ?? it.d, pending: e.pending ?? !!it.pending, edited: !!edits[it.key] }; };
+const isStop = it => !!it.id;
+const stopsOf = d => d.items.filter(isStop);
 const TOTAL = DAYS.reduce((a,d) => a + stopsOf(d).length, 0);
-
-/* Spunte: solo nel browser di chi guarda */
-const STORE = "varsavia-2026-spunte";
-let done = {};
-try { done = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch(e) { done = {}; }
-const save = () => { try { localStorage.setItem(STORE, JSON.stringify(done)); } catch(e) {} };
 const doneCount = d => stopsOf(d).filter(it => done[it.key]).length;
+const murPending = () => view(DAYS[1].items.find(i => i.id === "murmur")).pending;
 
-/* Ora di Varsavia */
+/* Ora di Varsavia (per provare: ?ora=2026-12-11T12:08) */
 function warsawNow(){
+  const q = new URLSearchParams(location.search).get("ora");
+  if (q && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(q)) return { date:q.slice(0,10), min:+q.slice(11,13)*60 + +q.slice(14,16) };
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Warsaw",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));
   return { date:`${p.year}-${p.month}-${p.day}`, min:(+p.hour%24)*60 + (+p.minute) };
 }
-const toMin = s => { const m = s.match(/(\d{2}):(\d{2})/); return m ? +m[1]*60 + +m[2] : null; };
+const times = t => (String(t).match(/\d{1,2}:\d{2}/g) || []).map(s => { const [h,m] = s.split(":"); return +h*60 + +m; });
+const hhmm = m => String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0");
 
 /* ---------- Riepilogo ---------- */
 function hav(a,b){ const R=6371, r=x=>x*Math.PI/180; const dLat=r(b[0]-a[0]), dLon=r(b[1]-a[1]);
   const h=Math.sin(dLat/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLon/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
-function walkKm(){
-  let km = 0;
-  DAYS.forEach(d => { let prev = null;
-    d.items.forEach(it => { if (it.note) return;
-      if (it.ll && prev && it.m && it.m.startsWith("A piedi")) km += hav(LL[prev], LL[it.ll]) * 1.3;
-      if (it.ll) prev = it.ll; });
-  });
-  return Math.round(km);
-}
-function renderSummary(){
-  const cells = [[TOTAL,"tappe"],["≈ "+walkKm()+" km","a piedi"],["3 giorni","2 notti"],[6,"pasti"],[2,"musei"]];
-  $("#summary").innerHTML = cells.map(([v,l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
-}
+function walkKm(){ let km = 0;
+  DAYS.forEach(d => { let prev = null; stopsOf(d).forEach(it => {
+    if (it.ll && prev && it.m && it.m.startsWith("A piedi")) km += hav(LL[prev], LL[it.ll]) * 1.3;
+    if (it.ll) prev = it.ll; }); });
+  return Math.round(km); }
+$("#summary").innerHTML = [[TOTAL,"tappe"],["≈ "+walkKm()+" km","a piedi"],["3 giorni","2 notti"],[6,"pasti"],[2,"musei"]].map(([v,l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
 
 /* ---------- Giorni ---------- */
-let curDay = (() => { const n = warsawNow(); const i = DAYS.findIndex(d => d.date === n.date); return i >= 0 ? i : 0; })();
+let curDay = (() => { const i = DAYS.findIndex(d => d.date === warsawNow().date); return i >= 0 ? i : 0; })();
 
 function renderTabs(){
-  $("#daytabs").innerHTML = DAYS.map((d,i) => `<button class="daytab" role="tab" style="--dc:${d.color}" aria-selected="${i===curDay}" data-day="${i}"><span class="n">${d.tab}</span><span class="c">${doneCount(d)}/${stopsOf(d).length} tappe</span></button>`).join("");
-  const all = DAYS.reduce((a,d)=>a+doneCount(d),0);
-  $("#livecount").textContent = `${all} di ${TOTAL} tappe fatte`;
+  $("#daytabs").innerHTML = DAYS.map((d,i) => `<button role="tab" style="--dc:${d.color}" aria-selected="${i===curDay}" data-day="${i}">${d.short}<small>${doneCount(d)}/${stopsOf(d).length} tappe</small></button>`).join("");
+  $("#livecount").textContent = `${DAYS.reduce((a,d)=>a+doneCount(d),0)} di ${TOTAL} tappe fatte`;
 }
-function nowLabel(d){
-  const n = warsawNow(); if (n.date !== d.date) return "";
-  let cur = null;
-  d.items.forEach(it => { const s = toMin(it.t); if (s !== null && s <= n.min) cur = it; });
-  if (!cur) { const first = d.items[0]; return `Adesso: si parte alle ${first.t.slice(0,5)} con ${first.n}`; }
-  const last = d.items[d.items.length-1];
-  if (cur === last && n.min > toMin(last.t) + 120) return "";
-  return "Adesso: " + cur.n.replace(/\s\*$/,"");
+
+/* Cosa succede adesso, nel giorno di oggi */
+function nowInfo(){
+  const n = warsawNow(), d = DAYS.find(x => x.date === n.date); if (!d) return null;
+  const its = d.items.filter(it => !it.sec).map(view);
+  let ci = -1; its.forEach((it,i) => { const s = times(it.t)[0]; if (s !== undefined && s <= n.min) ci = i; });
+  const next = its.slice(ci+1).find(isStop);
+  const cur = ci >= 0 ? its[ci] : null;
+  if (cur && !next) { const tt = times(cur.t); if (n.min > (tt[1] ?? tt[0]) + 90) return null; }
+  return { d, n, cur, next };
+}
+function renderNow(){
+  const info = nowInfo(), slot = $("#nowslot");
+  if (!info) { slot.innerHTML = ""; return; }
+  const { d, n, cur, next } = info;
+  let ring = 0, left = "", title, sub;
+  if (!cur) { title = "Si parte alle " + times(next.t).map(hhmm)[0]; sub = next.n; left = Math.max(0, times(next.t)[0] - n.min); ring = 0; }
+  else {
+    const tt = times(cur.t), s = tt[0], e = tt[1] ?? (next ? times(next.t)[0] : s + 60);
+    ring = Math.min(1, Math.max(0, (n.min - s) / Math.max(1, e - s)));
+    left = Math.max(0, e - n.min);
+    title = cur.n; sub = (tt[1] ? "fino alle " + hhmm(tt[1]) : "dalle " + hhmm(s)) + (next ? " · poi " + next.n : "");
+  }
+  const alerts = [];
+  if (d.id === "sab" && n.min >= 12*60+30 && n.min < 14*60+15) alerts.push("Highline alle 14:15, biglietti già comprati: uscite da MUR MUR entro le 14:10.");
+  if (d.id === "dom" && n.min >= 11*60 && n.min < 13*60+45) alerts.push("Bolt per l'aeroporto alle 13:45 · volo Wizz Air W61339 alle 17:30.");
+  const canDone = cur && isStop(cur) && !done[cur.key];
+  slot.innerHTML = `<div class="nowcard" style="--dc:${d.color}">
+    <div class="lbl">ADESSO · ${hhmm(n.min)}</div>
+    <div class="nowrow">
+      <div class="ring" style="background:conic-gradient(${d.color} 0 ${Math.round(ring*100)}%, rgba(118,118,128,.16) ${Math.round(ring*100)}% 100%)"><span>${left}′</span></div>
+      <div style="flex:1;min-width:0"><h3>${esc(title)}</h3><p>${esc(sub)}</p></div>
+    </div>
+    ${alerts.map(a => `<div class="alert">${esc(a)}</div>`).join("")}
+    <div class="two">
+      ${canDone ? `<button class="bigbtn" type="button" data-done="${cur.key}">Segna fatta</button>` : `<button class="bigbtn" type="button" data-goday="${DAYS.indexOf(d)}">Vedi il giorno</button>`}
+      ${next && (next.ll || next.q) ? `<a class="bigbtn fill" href="${dirUrl(next)}" target="_blank" rel="noopener">Vai alla prossima</a>` : `<span></span>`}
+    </div>
+  </div>`;
+}
+
+function rowHtml(d, raw, curKey){
+  const it = view(raw);
+  if (raw.note) { const tt = times(it.t); return `<div class="row note"><div class="tcol"><b>${esc(it.t.replace(/–.*/,""))}</b></div><div class="body">${esc(it.n)}</div></div>`; }
+  const isDone = !!done[it.key], tt = it.t.split("–");
+  const pt = it.ll && PT[it.ll];
+  const badges = [];
+  if (it.pending) badges.push(`<span class="badge pending">Da confermare</span>`);
+  else if (raw.pending) badges.push(`<span class="badge ok">${I.checkc}Confermato</span>`);
+  if (it.edited) badges.push(`<span class="badge mod">Modificata</span>`);
+  return `<div class="row${isDone?" done":""}${it.key===curKey?" current":""}" id="row-${it.key}">
+    <div class="tcol"><b>${esc(tt[0])}</b>${tt[1] ? `<small>– ${esc(tt[1])}</small>` : ""}</div>
+    <div class="body">
+      ${badges.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px">${badges.join("")}</div>` : ""}
+      <h3>${esc(it.n)}</h3>
+      ${it.d ? `<p class="desc">${esc(it.d)}</p>` : ""}
+      ${it.pending && raw.pendingNote ? `<div class="flag"><b>In attesa di conferma:</b> ${esc(raw.pendingNote)}<br><button class="chip" type="button" data-confirm="${it.key}" style="background:#fff">${I.checkc}Segna come confermato</button></div>` : ""}
+      ${raw.flag ? `<div class="flag">${esc(raw.flag)}</div>` : ""}
+      <div class="chips">
+        ${it.m ? `<span class="chip move">${it.m.startsWith("Bolt") ? I.car : I.walk}${esc(it.m)}</span>` : ""}
+      </div>
+      <div class="chips" style="margin-top:2px">
+        ${(it.ll || it.q) ? `<a class="chip" href="${mapsUrl(it)}" target="_blank" rel="noopener">Vedi su Maps</a>` : ""}
+        ${pt ? `<button class="chip map" type="button" data-pt="${pt}" data-day="${d.id}">${I.pin}Sulla mappa</button>` : ""}
+        ${(it.ll || it.q) ? `<a class="chip go" href="${dirUrl(it)}" target="_blank" rel="noopener">Indicazioni</a>` : ""}
+        <button class="chip edit" type="button" data-edit="${it.key}" aria-label="Modifica ${esc(it.n)}">${I.pencil}Modifica</button>
+      </div>
+    </div>
+    <button class="check" type="button" data-key="${it.key}" aria-pressed="${isDone}" aria-label="${isDone?"Segna come da fare":"Segna come fatta"}: ${esc(it.n)}"><i>${I.check}</i></button>
+  </div>`;
 }
 function renderDay(){
-  const d = DAYS[curDay], stops = stopsOf(d), dc = doneCount(d), now = nowLabel(d);
+  const d = DAYS[curDay], stops = stopsOf(d), dc = doneCount(d);
+  const info = nowInfo(), curKey = info && info.d === d && info.cur ? info.cur.key : null;
   let h = `<div class="dayhead" style="--dc:${d.color}">
     <img class="banner" src="${d.banner}" alt="${esc(d.bannerAlt)}">
-    <div class="lbl">${esc(d.label)}</div>
+    <div class="lbl">${esc(d.label.toUpperCase())}</div>
     <h2>${esc(d.title)}</h2>
     <p>${esc(d.intro)}</p>
     <p>${dc} di ${stops.length} tappe di oggi spuntate. Tocca il cerchio per segnare una tappa come fatta.</p>
-    ${now ? `<div class="now">${esc(now)}</div>` : ""}
+    ${info && info.d === d && info.cur ? `<span class="nowpill">Adesso: ${esc(info.cur.n)}</span>` : ""}
   </div>`;
-  if (d.warn) h += `<div class="warnbox"><strong>Attenzione — sabato pomeriggio</strong>${esc(d.warn)}</div>`;
-  h += `<div class="list" style="--dc:${d.color}">`;
+  if (d.warn) h += `<div class="warn"><strong>Attenzione — sabato pomeriggio</strong>${esc(d.warn)}</div>`;
+  let open = false;
   d.items.forEach(it => {
-    if (it.note) { h += `<div class="note"><b>${esc(it.t)}</b><span>${esc(it.n)}</span></div>`; return; }
-    const isDone = !!done[it.key];
-    const mv = it.m ? `<div class="move">${it.m.startsWith("Bolt") ? ICON_CAR : ICON_WALK}<span>${esc(it.m)}</span></div>` : "";
-    const extra = it.murmur ? `<div class="flag"><b>In attesa di conferma:</b> orario richiesto al ristorante.<br>Uscite entro le 14:10 per arrivare puntuali a Highline Warsaw alle 14:15 (biglietti già comprati): sono 3 minuti a piedi, circa 180 metri.</div>` : "";
-    const btns = (it.ll || it.q) ? `<div class="btns"><a class="btn" href="${mapsUrl(it)}" target="_blank" rel="noopener">Vedi su Maps</a><a class="btn fill" href="${dirUrl(it)}" target="_blank" rel="noopener">Indicazioni</a></div>` : "";
-    h += `<article class="stop${isDone?" done":""}">
-      <button class="check" data-key="${it.key}" aria-pressed="${isDone}" aria-label="${isDone?"Segna come da fare":"Segna come fatta"}: ${esc(it.n)}">${ICON_CHECK}</button>
-      <div class="body"><div class="time">${esc(it.t)}</div><h3>${esc(it.n)}</h3><p class="desc">${esc(it.d||"")}</p>${mv}${extra}${btns}</div>
-    </article>`;
+    if (it.sec) { if (open) h += `</div></div>`; h += `<div class="group" style="--dc:${d.color}"><div class="ghead">${esc(it.sec)}</div><div class="list">`; open = true; return; }
+    h += rowHtml(d, it, curKey);
   });
-  h += `</div>`;
+  if (open) h += `</div></div>`;
+  if (d.id === "sab" && murPending()) h += `<p class="foot">* MUR MUR ore 13:00: orario richiesto al ristorante, in attesa di conferma.</p>`;
   if (d.footer) h += `<p class="foot">${esc(d.footer)}</p>`;
   $("#dayview").innerHTML = h;
 }
-$("#daytabs").addEventListener("click", e => { const b = e.target.closest(".daytab"); if (!b) return; curDay = +b.dataset.day; renderTabs(); renderDay(); });
-$("#dayview").addEventListener("click", e => {
-  const b = e.target.closest(".check"); if (!b) return;
-  const k = b.dataset.key; if (done[k]) delete done[k]; else done[k] = true; save(); renderTabs(); renderDay();
+function renderAll(){ renderTabs(); renderNow(); renderDay(); renderPoints(); renderMurNote(); }
+
+$("#daytabs").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (!b) return; curDay = +b.dataset.day; renderTabs(); renderDay(); });
+document.addEventListener("click", e => {
+  const ck = e.target.closest(".check");
+  if (ck) { const k = ck.dataset.key; if (done[k]) delete done[k]; else done[k] = true; store("varsavia-2026-spunte-v2", done); renderTabs(); renderNow(); renderDay(); return; }
+  const dn = e.target.closest("[data-done]");
+  if (dn) { done[dn.dataset.done] = true; store("varsavia-2026-spunte-v2", done); renderTabs(); renderNow(); renderDay(); return; }
+  const gd = e.target.closest("[data-goday]");
+  if (gd) { curDay = +gd.dataset.goday; renderTabs(); renderDay(); return; }
+  const cf = e.target.closest("[data-confirm]");
+  if (cf) { const k = cf.dataset.confirm; edits[k] = { ...(edits[k]||{}), pending:false }; store("varsavia-2026-modifiche", edits); renderAll(); return; }
+  const mp = e.target.closest("[data-pt]");
+  if (mp) { filter = mp.dataset.day; show("mappa"); setTimeout(() => select(+mp.dataset.pt, true), 250); return; }
+  const ed = e.target.closest("[data-edit]");
+  if (ed) { openEdit(ed.dataset.edit); return; }
 });
 
-/* ---------- Storie ---------- */
-$("#stories").innerHTML = STORIES.map(s => `<article class="story">
-  <img src="img/story-${s.img}.png" alt="${esc(s.alt)}" loading="lazy" width="900" height="${s.img===2?450:300}">
-  <div class="sb"><div class="lbl" style="color:${s.c}">${esc(s.day)}</div><h3>${esc(s.title)}</h3>
-  <p><b>Scatta così:</b> ${esc(s.shot)}</p><p><b>Consiglio:</b> ${esc(s.tip)}</p></div></article>`).join("");
+/* ---------- Modifica tappa ---------- */
+let editing = null;
+function findRaw(key){ for (const d of DAYS) for (const it of d.items) if (it.key === key) return it; return null; }
+function openEdit(key){
+  const raw = findRaw(key); if (!raw) return; editing = key; const v = view(raw);
+  $("#f-t").value = v.t; $("#f-n").value = v.n; $("#f-d").value = v.d || ""; $("#f-p").checked = v.pending;
+  $("#f-orig").textContent = "Dal PDF: " + raw.t + " · " + raw.n;
+  const dlg = $("#editdlg"); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+}
+$("#editform").addEventListener("submit", e => {
+  const action = e.submitter ? e.submitter.value : "save";
+  if (action === "save" && editing) {
+    const raw = findRaw(editing), o = {};
+    const t = $("#f-t").value.trim(), n = $("#f-n").value.trim(), d = $("#f-d").value.trim(), p = $("#f-p").checked;
+    if (t && t !== raw.t) o.t = t; if (n && n !== raw.n) o.n = n; if (d !== (raw.d || "")) o.d = d; if (p !== !!raw.pending) o.pending = p;
+    if (Object.keys(o).length) edits[editing] = o; else delete edits[editing];
+    store("varsavia-2026-modifiche", edits); renderAll();
+  }
+  if (!$("#editdlg").showModal) { e.preventDefault(); $("#editdlg").removeAttribute("open"); }
+});
+$("#f-reset").addEventListener("click", () => { if (!editing) return; delete edits[editing]; store("varsavia-2026-modifiche", edits); const dlg = $("#editdlg"); dlg.close ? dlg.close() : dlg.removeAttribute("open"); renderAll(); });
 
 /* ---------- Mappa ---------- */
-let map = null, markers = {}, selected = null, mapMode = null;
-function pinIcon(n, sel){ return L.divIcon({className:"", html:`<div class="pin${sel?" sel":""}">${n}</div>`, iconSize:sel?[34,34]:[28,28], iconAnchor:sel?[17,17]:[14,14]}); }
+let map = null, markers = {}, selected = null, mapMode = null, filter = "tutti", routeLine = null;
+const dayOfPoint = n => { const w = POINTS[n-1][3]; return { ven:/Ven/.test(w), sab:/Sab/.test(w), dom:/Dom/.test(w) }; };
+const inFilter = n => filter === "tutti" || dayOfPoint(n)[filter];
+const pointWhen = p => p[0] === 20 && murPending() ? p[3] + " *" : p[3];
+function renderMurNote(){ $("#murnote").hidden = !murPending(); }
+function renderFilters(){
+  const opts = [["tutti","Tutti","#5f7263"],["ven","Ven","#b0704f"],["sab","Sab","#5b7186"],["dom","Dom","#7d5a6e"]];
+  $("#filters").innerHTML = opts.map(([k,l,c]) => `<button type="button" style="--fc:${c}" aria-pressed="${filter===k}" data-f="${k}">${l}</button>`).join("");
+}
+$("#filters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; applyFilter(); });
+function applyFilter(){
+  renderFilters(); renderPoints();
+  if (mapMode === "leaflet") {
+    POINTS.forEach(([n]) => markers[n].setIcon(pinIcon(n, n===selected)));
+    if (routeLine) { routeLine.remove(); routeLine = null; }
+    if (filter !== "tutti") {
+      const col = {ven:"#b0704f",sab:"#5b7186",dom:"#7d5a6e"}[filter];
+      const pts = ROUTE[filter].map(n => LL[POINTS[n-1][2]]);
+      routeLine = L.polyline(pts, {color:col, weight:3, dashArray:"6 6", opacity:.9}).addTo(map);
+      const fit = ROUTE[filter].filter(n => n !== 1).map(n => LL[POINTS[n-1][2]]);
+      map.fitBounds(L.latLngBounds(fit), {padding:[30,30]});
+    } else map.fitBounds(L.latLngBounds(POINTS.filter(p=>p[0]!==1).map(p=>LL[p[2]])), {padding:[24,24]});
+  } else if (mapMode === "fallback") drawFallback();
+}
+function pinIcon(n, sel){ const dim = !inFilter(n) && !sel; return L.divIcon({className:"", html:`<div class="pin${sel?" sel":""}${dim?" dim":""}">${n}</div>`, iconSize:sel?[34,34]:[28,28], iconAnchor:sel?[17,17]:[14,14]}); }
 function renderPoints(){
-  $("#points").innerHTML = POINTS.map(([n,name,k,when]) => `<div class="pt${selected===n?" sel":""}" data-n="${n}" role="button" tabindex="0">
-    <span class="num">${n}</span><span class="nm">${esc(name)}<span class="wh">${esc(when)}</span></span>
-    <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${LL[k].join(",")}" target="_blank" rel="noopener">Maps</a></div>`).join("");
+  const list = POINTS.filter(p => inFilter(p[0]));
+  const names = {tutti:"Tutti i 26 punti", ven:"Venerdì 11", sab:"Sabato 12", dom:"Domenica 13"};
+  $("#plisthead").textContent = filter === "tutti" ? names.tutti : `${names[filter]} · ${list.length} punti`;
+  $("#points").innerHTML = list.map(p => `<div class="prow${selected===p[0]?" sel":""}" data-n="${p[0]}" role="button" tabindex="0">
+    <span class="num">${p[0]}</span><span class="nm">${esc(p[1])}<small>${esc(pointWhen(p))}</small></span>
+    <a href="https://www.google.com/maps/search/?api=1&query=${LL[p[2]].join(",")}" target="_blank" rel="noopener">Maps</a></div>`).join("");
 }
 function select(n, fly){
-  const prev = selected; selected = n;
-  const p = POINTS[n-1];
-  $("#popcard").style.display = "block";
-  $("#popcard").innerHTML = `<b>${n}. ${esc(p[1])}</b><div class="small muted" style="font-size:14px">${esc(p[3])}</div>`;
+  const prev = selected; selected = n; const p = POINTS[n-1];
+  const sh = $("#sheet"); sh.style.display = "flex";
+  sh.innerHTML = `<div style="flex:1;min-width:0"><b>${n}. ${esc(p[1])}</b><span>${esc(pointWhen(p))}</span></div>
+    <a class="bigbtn fill" href="https://www.google.com/maps/dir/?api=1&destination=${LL[p[2]].join(",")}&travelmode=walking" target="_blank" rel="noopener">Vai</a>`;
   if (mapMode === "leaflet") {
     if (prev && markers[prev]) { markers[prev].setIcon(pinIcon(prev,false)); markers[prev].setZIndexOffset(0); }
     markers[n].setIcon(pinIcon(n,true)); markers[n].setZIndexOffset(1000);
     if (fly) map.setView(LL[p[2]], Math.max(map.getZoom(), 15), {animate:true});
-  } else drawFallback();
+  } else if (mapMode === "fallback") drawFallback();
   renderPoints();
 }
 function drawFallback(){
   const pts = POINTS.map(p => LL[p[2]]);
-  const lat0 = 52.235, kx = Math.cos(lat0*Math.PI/180);
-  /* l'aeroporto (1) è lontano: resta fuori dal riquadro e viene fissato sul bordo in basso */
-  const city = pts.slice(1);
-  const xs = city.map(p => p[1]*kx), ys = city.map(p => p[0]);
+  const kx = Math.cos(52.235*Math.PI/180);
+  /* l'aeroporto (1) è lontano: viene fissato sul bordo in basso */
+  const city = pts.slice(1), xs = city.map(p => p[1]*kx), ys = city.map(p => p[0]);
   const minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys);
-  const W=Math.max(300, $("#mapfallback").clientWidth || 343), H=380, m=22, s=Math.min((W-2*m)/(maxX-minX),(H-2*m-30)/(maxY-minY));
-  const ox=(W-(maxX-minX)*s)/2, oy=(H-30-(maxY-minY)*s)/2+30;
-  const P = p => { let x=ox+(p[1]*kx-minX)*s, y=H-(oy+(p[0]-minY)*s); return [Math.min(W-m,Math.max(m,x)), Math.min(H-m,Math.max(m,y))]; };
+  const W=Math.max(300, $("#mapfallback").clientWidth || 343), H=380, m=22, s=Math.min((W-2*m)/(maxX-minX),(H-2*m-60)/(maxY-minY));
+  const ox=(W-(maxX-minX)*s)/2, oy=(H-60-(maxY-minY)*s)/2+60;
+  const P = p => { const x=ox+(p[1]*kx-minX)*s, y=H-(oy+(p[0]-minY)*s); return [Math.min(W-m,Math.max(m,x)), Math.min(H-70,Math.max(m,y))]; };
   let g = "";
-  POINTS.forEach(([n]) => { if (n===selected) return; const [x,y]=P(pts[n-1]);
-    g += `<g data-n="${n}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="11" fill="#5f7263" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="sans-serif">${n}</text></g>`; });
+  POINTS.forEach(([n]) => { if (n===selected) return; const [x,y]=P(pts[n-1]); const op = inFilter(n) ? 1 : .3;
+    g += `<g data-n="${n}" style="cursor:pointer" opacity="${op}"><circle cx="${x}" cy="${y}" r="11" fill="#5f7263" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="sans-serif">${n}</text></g>`; });
   if (selected) { const [x,y]=P(pts[selected-1]);
     g += `<g data-n="${selected}"><circle cx="${x}" cy="${y}" r="16" fill="#b0704f" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="sans-serif">${selected}</text></g>`; }
-  $("#mapfallback").innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="#f3ede3"/>${g}</svg>`;
+  $("#mapfallback").innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="#EEF1EC"/>${g}</svg>`;
 }
 function useFallback(){
   if (mapMode === "fallback") return;
   mapMode = "fallback";
   $("#map").style.display = "none"; $("#mapfallback").style.display = "block";
-  $("#mapcap").innerHTML = 'Mappa statica schematica (la mappa interattiva non si è caricata). Il punto 1, l’aeroporto, è fuori scala in basso. Coordinate da <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.';
+  $("#mapcap").innerHTML = 'Mappa statica schematica (la mappa interattiva non si è caricata). Il punto 1, l’aeroporto, è fuori scala in basso. Coordinate da <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="text-decoration:underline">OpenStreetMap</a>.';
   drawFallback();
 }
 $("#mapfallback").addEventListener("click", e => { const g = e.target.closest("g[data-n]"); if (g) select(+g.dataset.n, false); });
 function initMap(){
-  if (mapMode) { if (map) map.invalidateSize(); return; }
+  if (mapMode) { if (map) map.invalidateSize(); applyFilter(); return; }
   if (typeof L === "undefined") { useFallback(); return; }
   try {
     mapMode = "leaflet";
@@ -462,14 +700,53 @@ function initMap(){
     tiles.on("tileload", () => { loaded = true; });
     tiles.on("tileerror", () => { errors++; if (!loaded && errors >= 6) useFallback(); });
     setTimeout(() => { if (!loaded) useFallback(); }, 8000);
-    POINTS.forEach(([n,name,k]) => {
-      markers[n] = L.marker(LL[k], {icon:pinIcon(n,false), title:`${n}. ${name}`, keyboard:true}).addTo(map).on("click", () => select(n,false));
-    });
-    map.fitBounds(L.latLngBounds(POINTS.filter(p=>p[0]!==1).map(p=>LL[p[2]])), {padding:[24,24]});
+    POINTS.forEach(([n,name,k]) => { markers[n] = L.marker(LL[k], {icon:pinIcon(n,false), title:`${n}. ${name}`, keyboard:true}).addTo(map).on("click", () => select(n,false)); });
+    applyFilter();
   } catch(e) { useFallback(); }
 }
-$("#points").addEventListener("click", e => { if (e.target.closest("a")) return; const r = e.target.closest(".pt"); if (r) { select(+r.dataset.n, true); $("#popcard").scrollIntoView({block:"nearest", behavior:"smooth"}); } });
-$("#points").addEventListener("keydown", e => { if ((e.key==="Enter"||e.key===" ") && e.target.classList.contains("pt")) { e.preventDefault(); select(+e.target.dataset.n, true); } });
+$("#points").addEventListener("click", e => { if (e.target.closest("a")) return; const r = e.target.closest(".prow"); if (r) { select(+r.dataset.n, true); document.querySelector(".mapbox").scrollIntoView({block:"nearest", behavior:"smooth"}); } });
+$("#points").addEventListener("keydown", e => { if ((e.key==="Enter"||e.key===" ") && e.target.classList.contains("prow")) { e.preventDefault(); select(+e.target.dataset.n, true); } });
+
+/* ---------- Storie ---------- */
+function renderStories(){
+  const nPosted = STORIES.filter(s => posted[s.id]).length;
+  $("#pbar").style.width = (nPosted*10) + "%"; $("#ptext").textContent = `${nPosted} di 10 pubblicate`;
+  $("#stories").innerHTML = STORIES.map(s => `<article class="story" id="story-${s.id}">
+    <img src="img/story-${s.id}.png" alt="${esc(s.alt)}" loading="lazy" width="900" height="${s.id===2?450:300}">
+    <div class="sb"><div class="lbl" style="color:${s.c}">${esc(s.lbl)}</div><h3>${esc(s.title)}</h3>
+    <p><b>Scatta così:</b> ${esc(s.shot)}</p><p><b>Consiglio:</b> ${esc(s.tip)}</p>
+    <div class="two" style="--dc:${s.c}">
+      <a class="bigbtn" href="img/story-${s.id}.png" download="scritta-${s.id}.png" target="_blank" rel="noopener">Salva immagine</a>
+      <button class="bigbtn ${posted[s.id] ? "ok" : "fill"}" type="button" data-post="${s.id}" aria-pressed="${!!posted[s.id]}">${posted[s.id] ? I.checkc + "Pubblicata" : "Segna pubblicata"}</button>
+    </div></div></article>`).join("");
+}
+$("#stories").addEventListener("click", e => { const b = e.target.closest("[data-post]"); if (!b) return; const id = b.dataset.post; if (posted[id]) delete posted[id]; else posted[id] = true; store("varsavia-2026-storie", posted); renderStories(); });
+
+/* Avviso quando si è vicini a un punto da storia (solo con l'app aperta) */
+let watchId = null; const shown = {};
+function toast(s){
+  const t = $("#toast");
+  t.innerHTML = `<img src="img/story-${s.id}.png" alt=""><div><b>Sei vicina: ${esc(s.title.replace(/,.*$/,"").replace(/\.$/,""))}</b><span>È il momento della storia n. ${s.id}</span></div><button type="button" id="toastopen">Apri</button>`;
+  t.classList.add("show"); if (navigator.vibrate) navigator.vibrate([120,60,120]);
+  $("#toastopen").onclick = () => { t.classList.remove("show"); show("storie"); setTimeout(() => $("#story-"+s.id).scrollIntoView({behavior:"smooth"}), 100); };
+  setTimeout(() => t.classList.remove("show"), 12000);
+}
+function onPos(pos){
+  const here = [pos.coords.latitude, pos.coords.longitude], today = warsawNow().date;
+  const dayId = (DAYS.find(d => d.date === today) || {}).id;
+  STORIES.forEach(s => {
+    if (shown[s.id] || posted[s.id]) return;
+    if (dayId && s.day !== dayId) return;
+    if (hav(here, LL[s.ll]) * 1000 <= 150) { shown[s.id] = true; toast(s); }
+  });
+}
+$("#geobtn").addEventListener("click", () => {
+  const st = $("#geostate"), b = $("#geobtn");
+  if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; b.textContent = "Avvisami quando sono vicina"; st.textContent = "Avvisi di vicinanza spenti."; return; }
+  if (!("geolocation" in navigator)) { st.textContent = "Questo browser non permette di usare la posizione."; return; }
+  watchId = navigator.geolocation.watchPosition(onPos, err => { st.textContent = err.code === 1 ? "Permesso per la posizione negato: attivalo nelle impostazioni del browser." : "Posizione non disponibile al momento."; navigator.geolocation.clearWatch(watchId); watchId = null; b.textContent = "Avvisami quando sono vicina"; }, {enableHighAccuracy:true, maximumAge:30000, timeout:30000});
+  b.textContent = "Spegni gli avvisi di vicinanza"; st.textContent = "Attivi: tieni l'app aperta. Quando sei a circa 150 m da un punto da storia, compare un avviso qui in alto.";
+});
 
 /* ---------- Navigazione ---------- */
 function show(sec){
@@ -477,14 +754,14 @@ function show(sec){
   document.querySelectorAll("nav.bottom button").forEach(b => { if (b.dataset.sec === sec) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   window.scrollTo(0,0);
   if (sec === "mappa") { initMap(); setTimeout(() => { if (map) map.invalidateSize(); }, 150); }
-  if (location.hash !== "#"+sec) history.replaceState(null, "", "#"+sec);
+  const h = "#" + sec; if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h);
 }
 document.querySelector("nav.bottom").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.sec); });
 
-renderSummary(); renderTabs(); renderDay(); renderPoints();
+renderFilters(); renderAll(); renderStories();
 const start = location.hash.slice(1);
 show(["giorni","mappa","storie"].includes(start) ? start : "giorni");
-setInterval(() => { if (!$("#sec-giorni").hidden) renderDay(); }, 60000);
+setInterval(() => { if (!$("#sec-giorni").hidden) { renderNow(); renderDay(); } }, 60000);
 </script>
 </body>
 </html>
