@@ -608,10 +608,9 @@ function rowHtml(d, raw, curKey){
         ? `<button class="chip move bolt" type="button" data-bolt="${esc(BOLT_ADDR[it.ll])}">${I.car}${esc(it.m)}</button>`
         : `<span class="chip move">${it.m.startsWith("Bolt") ? I.car : I.walk}${esc(it.m)}</span>`) : ""}
       <span class="brk"></span>
-      ${(it.ll || it.q) ? `<a class="chip" href="${mapsUrl(it)}" target="_blank" rel="noopener">Vedi su Maps</a>` : ""}
       ${pt ? `<button class="chip map" type="button" data-pt="${pt}" data-day="${d.id}">${I.pin}Mappa</button>` : ""}
       ${(it.ll || it.q) ? `<a class="chip go" href="${dirUrl(it)}" target="_blank" rel="noopener">Indicazioni</a>` : ""}
-      ${raw.menu ? `<a class="chip menu" href="${menuUrl(it, raw)}" target="_blank" rel="noopener">${menuLabel(raw)}</a>` : ""}
+      ${raw.menu ? `<a class="chip menu" href="${menuUrl(it, raw)}" target="_blank" rel="noopener">Menù</a>` : ""}
       <button class="chip att" type="button" data-att="${it.key}" aria-label="Allegati di ${esc(it.n)}">${I.clip}${(ATT[it.key]||[]).length ? ` <b>${ATT[it.key].length}</b>` : ""}</button>
       <button class="chip edit" type="button" data-edit="${it.key}" aria-label="Modifica ${esc(it.n)}">${I.pencil}</button>
     </div>
