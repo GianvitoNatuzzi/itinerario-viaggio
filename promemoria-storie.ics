@@ -1,0 +1,191 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Itinerario Varsavia//Promemoria storie//IT
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Storie Varsavia
+BEGIN:VEVENT
+UID:storia-1-varsavia-2026@itinerario-viaggio
+DTSTAMP:20261210T150000Z
+DTSTART:20261211T071500Z
+DTEND:20261211T073000Z
+SUMMARY:Storia: appena arrivate
+LOCATION:Lotnisko Chopina\, Warszawa
+DESCRIPTION:Scritta «just landed in». Scatta così: finestrino dell'aer
+ eo\, corridoio dell'aeroporto o valigia in mano — sfondo scuro\, sedil
+ i o vetri. Consiglio: mettila in basso\, lascia libero il centro della f
+ oto. Apri le scritte: https://gianvitonatuzzi.github.io/itinerario-viagg
+ io/#storie
+URL:https://gianvitonatuzzi.github.io/itinerario-viaggio/#storie
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Storia: appena arrivate
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:storia-2-varsavia-2026@itinerario-viaggio
+DTSTAMP:20261210T150000Z
+DTSTART:20261211T091500Z
+DTEND:20261211T093000Z
+SUMMARY:Storia: Plac Zamkowy e Castello Reale
+LOCATION:Plac Zamkowy\, Warszawa
+DESCRIPTION:Scritta «postcard from WARSAW». Scatta così: la piazza con
+  l'albero di Natale e la Colonna di Sigismondo\, inquadra dal basso con 
+ il Castello dietro. Consiglio: meglio con il Castello scuro sullo sfondo
+ . Apri le scritte: https://gianvitonatuzzi.github.io/itinerario-viaggio/
+ #storie
+URL:https://gianvitonatuzzi.github.io/itinerario-viaggio/#storie
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Storia: Plac Zamkowy e Castello Reale
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:storia-3-varsavia-2026@itinerario-viaggio
+DTSTAMP:20261210T150000Z
+DTSTART:20261211T164500Z
+DTEND:20261211T170000Z
+SUMMARY:Storia: luminarie e mercatino di Natale
+LOCATION:Plac Defilad\, Warszawa
+DESCRIPTION:Scritta n. 3 (immagine nell'app). Scatta così: le bancarelle
+  e le luci di Plac Defilad di sera\, con le decorazioni alle spalle. Con
+ siglio: foto di sera\, è qui che la scritta bianca si legge meglio. Apr
+ i le scritte: https://gianvitonatuzzi.github.io/itinerario-viaggio/#stor
+ ie
+URL:https://gianvitonatuzzi.github.io/itinerario-viaggio/#storie
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Storia: luminarie e mercatino di Natale
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:storia-4-varsavia-2026@itinerario-viaggio
+DTSTAMP:20261210T150000Z
+DTSTART:20261211T183000Z
+DTEND:20261211T184500Z
+SUMMARY:Storia: cena da LOU LOU
+LOCATION:Kolejowa 43A\, Warszawa
+DESCRIPTION:Scritta n. 4 (immagine nell'app). Scatta così: il tavolo app
+ arecchiato e i piatti\, con le luci calde del locale sullo sfondo. Consi
+ glio: non coprire i piatti\, metti la scritta in alto. Apri le scritte: 
+ https://gianvitonatuzzi.github.io/itinerario-viaggio/#storie
+URL:https://gianvitonatuzzi.github.io/itinerario-viaggio/#storie
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Storia: cena da LOU LOU
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:storia-5-varsavia-2026@itinerario-viaggio
+DTSTAMP:20261210T150000Z
+DTSTART:20261211T201500Z
+DTEND:20261211T203000Z
+SUMMARY:Storia: brindisi da LOU LOU
+LOCATION:Kolejowa 43A\, Warszawa
+DESCRIPTION:Scritta «cheers to tonight»\, dopo cena. Scatta così: i bi
+ cchieri alzati\, con il locale scuro dietro e le luci sfocate. Consiglio
+ : tieni la scritta bassa\, sotto i bicchieri. Apri le scritte: https://g
+ ianvitonatuzzi.github.io/itinerario-viaggio/#storie
+URL:https://gianvitonatuzzi.github.io/itinerario-viaggio/#storie
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Storia: brindisi da LOU LOU
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:storia-6-varsavia-2026@itinerario-viaggio
+DTSTAMP:20261210T150000Z
+DTSTART:20261212T080000Z
+DTEND:20261212T081500Z
+SUMMARY:Storia: Politecnico e Hala Koszyki
+LOCATION:Plac Politechniki 1\, Warszawa
+DESCRIPTION:Scritta n. 6 (immagine nell'app). Scatta così: la facciata d
+ el Politecnico o gli interni di Hala Koszyki\, con le arcate e le luci c
+ alde. Consiglio: scegli uno sfondo scuro\, come la facciata o un angolo 
+ in ombra. Apri le scritte: https://gianvitonatuzzi.github.io/itinerario-
+ viaggio/#storie
+URL:https://gianvitonatuzzi.github.io/itinerario-viaggio/#storie
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Storia: Politecnico e Hala Koszyki
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:storia-7-varsavia-2026@itinerario-viaggio
+DTSTAMP:20261210T150000Z
+DTSTART:20261212T093000Z
+DTEND:20261212T094500Z
+SUMMARY:Storia: Palazzo della Cultura
+LOCATION:Kazimierza Brokla\, Warszawa
+DESCRIPTION:Scritta «A postcard from Winter». Scatta così: il Palazzo 
+ sullo sfondo da Kazimierza Brokla\, con il cielo o la facciata scura die
+ tro la scritta. Consiglio: il francobollo sta bene in un angolo. Apri le
+  scritte: https://gianvitonatuzzi.github.io/itinerario-viaggio/#storie
+URL:https://gianvitonatuzzi.github.io/itinerario-viaggio/#storie
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Storia: Palazzo della Cultura
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:storia-8-varsavia-2026@itinerario-viaggio
+DTSTAMP:20261210T150000Z
+DTSTART:20261212T120000Z
+DTEND:20261212T121500Z
+SUMMARY:Storia: pranzo da MUR MUR
+LOCATION:Chmielna 108\, Warszawa
+DESCRIPTION:Scritta «a table for two». Scatta così: i piatti appena se
+ rviti\, tavolo vicino alla finestra. Consiglio: foto luminose\, piatti s
+ ubito dopo che arrivano — come vi hanno chiesto loro. Apri le scritte:
+  https://gianvitonatuzzi.github.io/itinerario-viaggio/#storie
+URL:https://gianvitonatuzzi.github.io/itinerario-viaggio/#storie
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Storia: pranzo da MUR MUR
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:storia-9-varsavia-2026@itinerario-viaggio
+DTSTAMP:20261210T150000Z
+DTSTART:20261212T193000Z
+DTEND:20261212T194500Z
+SUMMARY:Storia: cena da Amar Beirut
+LOCATION:Żelazna 51/53\, Warszawa
+DESCRIPTION:Scritta n. 9 (immagine nell'app). Scatta così: i piatti liba
+ nesi sul tavolo di legno scuro\, con le luci calde del locale. Consiglio
+ : il legno scuro è lo sfondo perfetto. Apri le scritte: https://gianvit
+ onatuzzi.github.io/itinerario-viaggio/#storie
+URL:https://gianvitonatuzzi.github.io/itinerario-viaggio/#storie
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Storia: cena da Amar Beirut
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:storia-10-varsavia-2026@itinerario-viaggio
+DTSTAMP:20261210T150000Z
+DTSTART:20261213T082000Z
+DTEND:20261213T083500Z
+SUMMARY:Storia: Łazienki con la neve
+LOCATION:Pałac na Wyspie\, Warszawa
+DESCRIPTION:Scritta «Winter WONDERLAND». Scatta così: il Palazzo sull'
+ Isola sul lago\, con gli alberi e la neve. Consiglio: sulla neve sparisc
+ e\, mettila sugli alberi scuri o aggiungi un'ombra su Instagram. Apri le
+  scritte: https://gianvitonatuzzi.github.io/itinerario-viaggio/#storie
+URL:https://gianvitonatuzzi.github.io/itinerario-viaggio/#storie
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Storia: Łazienki con la neve
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
