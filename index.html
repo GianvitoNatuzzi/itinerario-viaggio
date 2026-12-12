@@ -237,9 +237,29 @@ dialog .bigbtn{--dc:var(--tint)}
 .gmore[open] summary::after{transform:rotate(-135deg);margin-top:4px}
 .gmore .gtext{padding:0 2px 6px}
 #guidedlg .gbrief{font-size:16px;font-weight:600;line-height:1.4}
-.gplayer{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:16px;padding:10px}
-.gplayer .bigbtn{flex:1}
-.gplayer .gp{font-size:12px;color:var(--sec);min-width:44px;text-align:right}
+.gplayer{display:flex;flex-direction:column;gap:6px;background:var(--card);border-radius:16px;padding:12px 12px 10px}
+.gplayer .gbtns{display:flex;gap:8px;margin-top:4px}
+.gplayer .gbtns .bigbtn{flex:1}
+.gtimes{display:flex;justify-content:space-between;font-size:12px;color:var(--sec);font-variant-numeric:tabular-nums}
+.seek{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;margin:0;--pct:0%;cursor:pointer}
+.seek::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(to right,#4b2f8a var(--pct),#d8d3e4 var(--pct))}
+.seek::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(to right,#4b2f8a var(--pct),#d8d3e4 var(--pct))}
+.seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#4b2f8a;margin-top:-4.5px;border:0;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#4b2f8a;border:0}
+.gy{flex:0 0 30px;width:30px;height:30px;margin-top:2px;border-radius:50%;border:0;padding:0;background:#ffbd2e;color:#6b4a00;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.gy svg{width:16px;height:16px}
+.gy:focus:not(:focus-visible){outline:none}
+.mini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:1450;width:min(420px,calc(100% - 28px));border-radius:18px;background:rgba(250,250,252,.9);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 8px 26px rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.9);padding:8px 10px 4px}
+.mini .mrow{display:flex;align-items:center;gap:10px}
+.mini .mico{flex:0 0 38px;height:38px;border-radius:10px;background:#EFE7FF;color:#4b2f8a;display:grid;place-items:center}
+.mini .mico svg{width:20px;height:20px}
+.mini .mtxt{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.mini .mtxt b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .mtxt span{font-size:12px;color:var(--sec)}
+.mini .mbtn{flex:0 0 38px;height:38px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--label);font-size:20px}
+.mini .mbtn svg{width:22px;height:22px}
+.mini .seek{height:16px}
+body.hasmini .wrap{padding-bottom:84px}
 .gtext p{font-size:16px;line-height:1.55;margin:0 0 12px;padding:6px 8px;border-radius:10px;transition:background .3s}
 .gtext p.on{background:#EFE7FF}
 .ginfo{background:var(--card);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.45}
@@ -381,15 +401,30 @@ section[hidden]{display:none}
 
 <dialog id="guidedlg" aria-labelledby="guidetitle">
   <form method="dialog">
-    <div class="gtop"><h2 id="guidetitle"></h2><button class="gx" type="submit" value="close" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+    <div class="gtop"><h2 id="guidetitle"></h2>
+      <button class="gy" type="button" id="gmin" aria-label="Riduci e continua ad ascoltare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>
+      <button class="gx" type="submit" value="close" aria-label="Chiudi e ferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
     <p class="gbrief" id="gbrief"></p>
-    <div class="gplayer"><button class="bigbtn fill" type="button" id="gplay">▶︎ Ascolta</button><button class="bigbtn" type="button" id="grestart">↺ Da capo</button><span class="gp" id="gprog"></span></div>
+    <div class="gplayer">
+      <input class="seek" type="range" id="gseek" min="0" max="1000" value="0" aria-label="Posizione nel racconto">
+      <div class="gtimes"><span id="gcur">0:00</span><span id="grem">-0:00</span></div>
+      <div class="gbtns"><button class="bigbtn fill" type="button" id="gplay">▶︎ Ascolta</button><button class="bigbtn" type="button" id="grestart">↺ Da capo</button></div>
+    </div>
     <details class="gmore" id="gmore"><summary>Scopri il testo</summary><div class="gtext" id="gtext"></div></details>
     <div class="ginfo" id="ginfo"></div>
     <a class="gsrc" id="gsrc" target="_blank" rel="noopener"></a>
     <p class="gvoice">La voce è quella del telefono. Per una voce più naturale, su iPhone scarica una voce italiana “Avanzata” o “Premium” in Impostazioni › Accessibilità › Contenuto letto › Voci › Italiano.</p>
   </form>
 </dialog>
+<div class="mini" id="mini" hidden>
+  <div class="mrow">
+    <div class="mico"></div>
+    <button class="mtxt" type="button" id="mopen" aria-label="Apri il racconto"><b id="mtitle"></b><span>Racconto</span></button>
+    <button class="mbtn" type="button" id="mplay" aria-label="Pausa"></button>
+    <button class="mbtn" type="button" id="mclose" aria-label="Ferma il racconto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <input class="seek" type="range" id="mseek" min="0" max="1000" value="0" aria-label="Posizione nel racconto">
+</div>
 <dialog id="attdlg" aria-labelledby="atttitle">
   <form method="dialog">
     <h2 id="atttitle">Allegati</h2>
@@ -756,7 +791,9 @@ document.addEventListener("click", e => {
 
 /* ---------- Racconti ---------- */
 const synth = window.speechSynthesis;
-let gKey = null, gIdx = 0, gState = "stop", gVoice = null;
+const PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>';
+const PAUSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/></svg>';
+let gVoice = null;
 function pickVoice(){
   if (!synth) return null;
   const vs = synth.getVoices().filter(v => /^it/i.test(v.lang));
@@ -765,48 +802,95 @@ function pickVoice(){
   return vs.sort((a,b) => score(b) - score(a))[0] || null;
 }
 if (synth) { gVoice = pickVoice(); synth.onvoiceschanged = () => { gVoice = pickVoice(); }; }
-function gParas(){ const k = GUIDES[gKey]; return k ? k.story : []; }
-function gMark(){
-  document.querySelectorAll("#gtext p").forEach((p,i) => p.classList.toggle("on", gState !== "stop" && i === gIdx));
-  $("#gplay").textContent = gState === "play" ? "❚❚ Pausa" : (gState === "pause" ? "▶︎ Riprendi" : "▶︎ Ascolta");
-  $("#gprog").textContent = gState === "stop" ? "" : (gIdx + 1) + "/" + gParas().length;
+
+/* Il racconto è diviso in frasi: la durata è stimata dai caratteri e corretta mentre la voce legge */
+const P = { key:null, sents:[], total:1, i:0, state:"stop", t0:0, cps:13, spokenC:0, spokenT:0, utt:null, timer:null, dragging:false, minimized:false };
+function buildSents(story){
+  const out = []; let c = 0;
+  story.forEach((par, p) => { (par.match(/[^.!?…]+[.!?…]+["»”]?\s*|[^.!?…]+$/g) || [par]).forEach(t => { t = t.trim(); if (!t) return; out.push({ t, p, start:c }); c += t.length + 1; }); });
+  return { out, total: Math.max(c, 1) };
 }
-function gSpeak(){
-  const paras = gParas(); if (gIdx >= paras.length) { gState = "stop"; gIdx = 0; gMark(); return; }
-  const u = new SpeechSynthesisUtterance(paras[gIdx]);
-  u.lang = "it-IT"; if (gVoice) u.voice = gVoice; u.rate = 0.9; u.pitch = 1;
-  const key = gKey, idx = gIdx;
-  u.onend = () => { if (gState !== "play" || gKey !== key || gIdx !== idx) return; gIdx++; gMark(); setTimeout(() => { if (gState === "play" && gKey === key) gSpeak(); }, 550); };
-  u.onerror = () => {};
-  synth.speak(u);
-  const el = document.querySelectorAll("#gtext p")[gIdx]; if (el && $("#gmore").open) el.scrollIntoView({ block:"nearest", behavior:"smooth" });
+const fmt = sec => { sec = Math.max(0, Math.round(sec)); return Math.floor(sec/60) + ":" + String(sec%60).padStart(2,"0"); };
+function posChars(){
+  const s = P.sents[P.i]; if (!s) return P.total;
+  if (P.state !== "play" || !P.t0) return s.start;
+  return Math.min(s.start + (performance.now() - P.t0) / 1000 * P.cps, s.start + s.t.length);
 }
-function gStop(){ gState = "stop"; gIdx = 0; if (synth) synth.cancel(); gMark(); }
-$("#gplay").addEventListener("click", () => {
-  if (!synth) { alert("Questo browser non può leggere ad alta voce: puoi leggere il racconto qui sotto."); return; }
-  if (gState === "play") { gState = "pause"; synth.pause(); }
-  else if (gState === "pause") { gState = "play"; if (synth.paused) synth.resume(); else { synth.cancel(); gSpeak(); } }
-  else { gState = "play"; synth.cancel(); gSpeak(); }
-  gMark();
+function paintSeek(el, frac){ el.value = Math.round(frac * 1000); el.style.setProperty("--pct", (frac*100).toFixed(1) + "%"); }
+function gUI(){
+  const pos = P.dragging ? (+$("#gseek").value / 1000) * P.total : posChars(), frac = pos / P.total;
+  if (!P.dragging) { paintSeek($("#gseek"), frac); paintSeek($("#mseek"), frac); }
+  $("#gcur").textContent = fmt(pos / P.cps); $("#grem").textContent = "-" + fmt((P.total - pos) / P.cps);
+  $("#gplay").textContent = P.state === "play" ? "❚❚ Pausa" : (P.i > 0 ? "▶︎ Riprendi" : "▶︎ Ascolta");
+  $("#mplay").innerHTML = P.state === "play" ? PAUSE_SVG : PLAY_SVG; $("#mplay").setAttribute("aria-label", P.state === "play" ? "Pausa" : "Riprendi");
+  const cp = P.sents[P.i] ? P.sents[P.i].p : -1;
+  document.querySelectorAll("#gtext p").forEach((el,i) => el.classList.toggle("on", (P.state === "play" || P.i > 0) && i === cp));
+  const show = P.minimized && P.key && (P.state === "play" || P.i > 0);
+  $("#mini").hidden = !show; document.body.classList.toggle("hasmini", !!show);
+}
+function tick(){ if (P.timer) return; P.timer = setInterval(() => { if (P.state === "play") gUI(); }, 250); }
+function speakFrom(i){
+  if (!synth) return;
+  synth.cancel(); P.i = i; P.state = "play"; P.t0 = 0; tick();
+  const key = P.key;
+  const go = () => {
+    if (P.state !== "play" || P.key !== key) return;
+    const s = P.sents[P.i]; if (!s) { P.state = "stop"; P.i = 0; P.minimized = false; gUI(); return; }
+    const u = new SpeechSynthesisUtterance(s.t); P.utt = u;
+    u.lang = "it-IT"; if (gVoice) u.voice = gVoice; u.rate = 0.9; u.pitch = 1;
+    const idx = P.i;
+    u.onstart = () => { if (P.i === idx) P.t0 = performance.now(); };
+    u.onend = () => {
+      if (P.state !== "play" || P.key !== key || P.i !== idx) return;
+      if (P.t0) { P.spokenT += (performance.now() - P.t0) / 1000; P.spokenC += s.t.length + 1; if (P.spokenT > 4) P.cps = P.spokenC / P.spokenT; }
+      P.i++; P.t0 = 0; gUI();
+      const next = P.sents[P.i], el = next && document.querySelectorAll("#gtext p")[next.p];
+      if (next && next.p !== s.p && el && $("#gmore").open && $("#guidedlg").open) el.scrollIntoView({ block:"nearest", behavior:"smooth" });
+      setTimeout(go, next && next.p !== s.p ? 500 : 60);
+    };
+    u.onerror = () => {};
+    synth.speak(u);
+  };
+  setTimeout(go, 80); gUI();
+}
+function pauseP(){ if (P.state !== "play") return; P.state = "pause"; P.t0 = 0; if (synth) synth.cancel(); gUI(); }
+function stopP(){ P.state = "stop"; P.i = 0; P.t0 = 0; P.minimized = false; if (synth) synth.cancel(); gUI(); }
+function toggleP(){ if (!synth) { alert("Questo browser non può leggere ad alta voce: puoi leggere il racconto qui sotto."); return; } if (P.state === "play") pauseP(); else speakFrom(P.i); }
+function seekTo(frac){
+  const target = frac * P.total; let i = 0;
+  for (let k = 0; k < P.sents.length; k++) if (P.sents[k].start <= target) i = k;
+  if (P.state === "play") speakFrom(i); else { P.i = i; P.state = i > 0 ? "pause" : P.state; gUI(); }
+}
+["#gseek", "#mseek"].forEach(sel => {
+  const el = $(sel);
+  el.addEventListener("input", () => { P.dragging = true; const f = +el.value / 1000; el.style.setProperty("--pct", (f*100).toFixed(1) + "%"); $("#gcur").textContent = fmt(f * P.total / P.cps); $("#grem").textContent = "-" + fmt((1-f) * P.total / P.cps); });
+  el.addEventListener("change", () => { P.dragging = false; seekTo(+el.value / 1000); });
 });
-$("#grestart").addEventListener("click", () => { if (!synth) return; synth.cancel(); gIdx = 0; gState = "play"; gMark(); setTimeout(gSpeak, 120); });
-$("#gtext").addEventListener("click", e => { const p = e.target.closest("p[data-i]"); if (!p || !synth) return; synth.cancel(); gIdx = +p.dataset.i; gState = "play"; gMark(); setTimeout(gSpeak, 120); });
-$("#guidedlg").addEventListener("close", gStop);
-function openGuide(id){
+$("#gplay").addEventListener("click", toggleP);
+$("#mplay").addEventListener("click", toggleP);
+$("#grestart").addEventListener("click", () => { if (synth) speakFrom(0); });
+$("#gtext").addEventListener("click", e => { const p = e.target.closest("p[data-i]"); if (!p || !synth) return; const i = P.sents.findIndex(s => s.p === +p.dataset.i); if (i >= 0) speakFrom(i); });
+$("#gmin").addEventListener("click", () => { P.minimized = true; const d = $("#guidedlg"); d.close ? d.close() : d.removeAttribute("open"); gUI(); });
+$("#guidedlg").addEventListener("close", () => { if (!P.minimized) stopP(); });
+$("#mopen").addEventListener("click", () => openGuide(P.key, true));
+$("#mclose").addEventListener("click", stopP);
+function openGuide(id, resume){
   const k = GUIDES[id]; if (!k) return;
-  gStop(); gKey = id;
+  if (!(resume || id === P.key)) { stopP(); const b = buildSents(k.story); P.sents = b.out; P.total = b.total; P.key = id; }
+  P.minimized = false;
   const raw = DAYS.flatMap(d => d.items).find(it => it.id === id);
-  $("#guidetitle").textContent = raw ? view(raw).n : "";
+  $("#guidetitle").textContent = raw ? view(raw).n : ""; $("#mtitle").textContent = raw ? view(raw).n : "";
   $("#gbrief").textContent = k.brief;
   $("#gmore").open = false;
   $("#gtext").innerHTML = k.story.map((t,i) => `<p data-i="${i}">${esc(t)}</p>`).join("");
   const info = [...(raw && raw.m ? ["Come arrivare: " + view(raw).m + "."] : []), ...k.info];
   $("#ginfo").innerHTML = info.length ? `<b>Da sapere</b>${info.map(esc).join("<br>")}` : ""; $("#ginfo").hidden = !info.length;
   $("#gsrc").href = k.src; $("#gsrc").textContent = "Approfondisci la storia · " + k.srcl + " ↗";
-  gMark();
-  const dlg = $("#guidedlg"); dlg.showModal ? dlg.showModal() : dlg.setAttribute("open","");
+  gUI();
+  const dlg = $("#guidedlg"); if (!dlg.open) { dlg.showModal ? dlg.showModal() : dlg.setAttribute("open",""); }
   $("#guidedlg form").scrollTop = 0;
 }
+$("#mini .mico").innerHTML = I.head;
 
 /* ---------- Menù e allegati ---------- */
 function menuLabel(raw){ return typeof raw.menu === "string" && raw.menu.endsWith("|pdf") ? "Menù PDF" : "Menù"; }
