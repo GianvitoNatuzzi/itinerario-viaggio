@@ -259,6 +259,14 @@ nav.tabs button[aria-current="page"]{color:var(--nc)}
 nav.tabs button[aria-current="page"] span{transform:scale(1.12)}
 .navthumb{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.75) 0%,rgba(255,255,255,.25) 100%),var(--nt,rgba(255,149,0,.2));-webkit-backdrop-filter:blur(6px) saturate(2.2) brightness(1.06);backdrop-filter:blur(6px) saturate(2.2) brightness(1.06);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -2px 4px rgba(0,0,0,.06),0 6px 16px rgba(0,0,0,.10);transform:translateX(var(--x,0)) scale(var(--sx,1),var(--sy,1));transition:transform .6s cubic-bezier(.3,1.5,.55,1),width .6s cubic-bezier(.3,1.5,.55,1),background .35s ease;pointer-events:none}
 .navthumb.stretch{--sx:1.22;--sy:.86}
+/* trascinamento: la bolla segue il dito, si gonfia e diventa vetro più chiaro */
+nav.tabs{touch-action:none;-webkit-user-select:none;user-select:none}
+.seg{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.navthumb.drag,.segthumb.drag{transition:width .2s ease,background .35s ease,box-shadow .2s ease}
+.navthumb.drag{--sx:1.1;--sy:1.14;background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 100%),var(--nt,rgba(255,149,0,.2));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -2px 6px rgba(0,0,0,.08),0 10px 24px rgba(0,0,0,.16)}
+.segthumb.drag{--sx:1.06;--sy:1.12;box-shadow:inset 0 1px 1px #fff,inset 0 -1px 3px rgba(0,0,0,.06),0 6px 16px rgba(0,0,0,.16)}
+nav.tabs button.near{color:var(--nc)}
+nav.tabs button.near span{transform:scale(1.12)}
 @media (prefers-reduced-motion:reduce){.segthumb,.navthumb,#tappa{transition:none!important}}
 
 /* ---------- Mini player ---------- */
@@ -1460,6 +1468,60 @@ async function boltSheet(addr){
   $("#boltclose").onclick = hide; $("#sheetbg").onclick = hide;
   $("#boltopen").onclick = () => setTimeout(hide, 500);
 }
+
+/* ================= Vetro liquido trascinabile ================= */
+/* Tieni il dito sulla barra e scorri: la bolla ti segue; quando lasci si aggancia alla voce più vicina */
+function dragGlass(box, thumbSel, itemSel, pick){
+  let st = null;
+  const thumb = () => box.querySelector(thumbSel);
+  box.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const bs = [...box.querySelectorAll(itemSel)], th = thumb(); if (!bs.length || !th) return;
+    st = { id:e.pointerId, x0:e.clientX, bs, th, w:th.offsetWidth, base:parseFloat(th.style.getPropertyValue("--x")) || 0, moved:false, ni:-1 };
+  });
+  box.addEventListener("pointermove", e => {
+    if (!st || e.pointerId !== st.id) return;
+    const dx = e.clientX - st.x0;
+    if (!st.moved) {
+      if (Math.abs(dx) < 7) return;
+      st.moved = true; try { box.setPointerCapture(st.id); } catch(_) {}
+      st.th.classList.remove("stretch"); st.th.classList.add("drag");
+    }
+    const first = st.bs[0], last = st.bs[st.bs.length - 1];
+    const min = first.offsetLeft, max = last.offsetLeft + last.offsetWidth - st.w;
+    let x = st.base + dx;
+    if (x < min) x = min - Math.sqrt(min - x) * 2.2;          /* oltre il bordo fa resistenza, come su iPhone */
+    if (x > max) x = max + Math.sqrt(x - max) * 2.2;
+    st.th.style.setProperty("--x", x + "px");
+    const c = x + st.w / 2; let ni = 0, best = Infinity;
+    st.bs.forEach((b, i) => { const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - c); if (d < best) { best = d; ni = i; } });
+    if (ni !== st.ni) {
+      st.ni = ni; st.bs.forEach((b, i) => b.classList.toggle("near", i === ni));
+      if (st.bs[ni].dataset.tint) st.th.style.setProperty("--nt", st.bs[ni].dataset.tint);
+      if (navigator.vibrate) try { navigator.vibrate(4); } catch(_) {}
+    }
+  });
+  const end = e => {
+    if (!st || e.pointerId !== st.id) return;
+    const s = st; st = null;
+    if (!s.moved) return;
+    s.th.classList.remove("drag"); s.bs.forEach(b => b.classList.remove("near"));
+    box._skip = true; setTimeout(() => { box._skip = false; }, 400);   /* niente "tocco" in più dopo il trascinamento */
+    if (e.type === "pointercancel" && s.ni < 0) return;
+    pick(s.ni < 0 ? 0 : s.ni, s.bs[s.ni < 0 ? 0 : s.ni], s.th);
+  };
+  box.addEventListener("pointerup", end);
+  box.addEventListener("pointercancel", end);
+  box.addEventListener("click", e => { if (box._skip) { box._skip = false; e.stopPropagation(); e.preventDefault(); } }, true);
+}
+dragGlass(document.querySelector("nav.tabs"), ".navthumb", "button[data-go]", (i, b, th) => {
+  if (b.dataset.go === sec) { th.style.setProperty("--nt", b.dataset.tint); moveThumb(th, b, true); }
+  else show(b.dataset.go);
+});
+dragGlass($("#daytabs"), ".segthumb", "button[data-day]", (i, b, th) => {
+  if (i === curDay) moveThumb(th, b, true);
+  else { curDay = i; renderTabs(); renderDay(); }
+});
 
 /* ================= Avvio ================= */
 injectCustom(); renderFilters(); renderAll();
