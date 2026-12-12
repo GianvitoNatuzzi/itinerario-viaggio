@@ -867,15 +867,17 @@ function speakFrom(i){
   if (!synth) return;
   audioOn();
   P.gen++; const g = P.gen;
-  synth.cancel(); P.i = Math.max(0, Math.min(i, P.sents.length - 1)); P.state = "play"; P.t0 = 0; save();
-  const go = () => {
+  synth.cancel(); if (synth.paused) synth.resume();
+  P.i = Math.max(0, Math.min(i, P.sents.length - 1)); P.state = "play"; P.t0 = 0; save();
+  const go = (tries) => {
     if (g !== P.gen || P.state !== "play") return;
     const s = P.sents[P.i]; if (!s) { finish(); return; }
-    const idx = P.i, u = new SpeechSynthesisUtterance(s.t);
+    const idx = P.i, u = new SpeechSynthesisUtterance(s.t); P.utt = u;
     u.lang = "it-IT"; if (gVoice) u.voice = gVoice; u.rate = 0.9; u.pitch = 1;
-    u.onstart = () => { if (g === P.gen && P.i === idx) { P.t0 = performance.now(); gUI(); } };
+    const mine = () => g === P.gen && P.i === idx && P.utt === u;
+    u.onstart = () => { if (mine()) { P.t0 = performance.now(); gUI(); } };
     u.onend = () => {
-      if (g !== P.gen || P.state !== "play" || P.i !== idx) return;
+      if (!mine() || P.state !== "play") return;
       const el = P.t0 ? (performance.now() - P.t0) / 1000 : 0, expected = s.t.length / P.cps;
       /* finita troppo presto o a schermo spento: è stata interrotta, non è finita davvero */
       if (document.hidden || !P.t0 || el < expected * 0.35) { interrupted(idx); return; }
@@ -883,12 +885,17 @@ function speakFrom(i){
       P.i++; P.t0 = 0; save(); gUI();
       const next = P.sents[P.i], pel = next && document.querySelectorAll("#gtext p")[next.p];
       if (next && next.p !== s.p && pel && $("#gmore").open && $("#guidedlg").open) pel.scrollIntoView({ block:"nearest", behavior:"smooth" });
-      setTimeout(go, next && next.p !== s.p ? 500 : 60);
+      setTimeout(() => go(0), next && next.p !== s.p ? 500 : 40);
     };
-    u.onerror = () => { if (g === P.gen && P.i === idx) interrupted(idx); };
+    u.onerror = () => { if (mine()) interrupted(idx); };
     synth.speak(u);
+    /* a volte, subito dopo uno stop, il telefono ignora la richiesta: se la voce non parte, riprova */
+    setTimeout(() => {
+      if (!mine() || P.state !== "play" || P.t0) return;
+      if (tries < 3) { P.utt = null; synth.cancel(); if (synth.paused) synth.resume(); setTimeout(() => go(tries + 1), 30); }
+    }, tries ? 900 : 450);
   };
-  setTimeout(go, 120); gUI();
+  go(0); gUI();
 }
 function pauseP(){ if (P.state !== "play") return; P.gen++; P.state = "pause"; P.t0 = 0; if (synth) synth.cancel(); audioOff(); save(); gUI(); }
 function stopP(){ P.gen++; P.state = "stop"; P.i = 0; P.t0 = 0; P.minimized = false; if (synth) synth.cancel(); audioOff(); save(); gUI(); }
