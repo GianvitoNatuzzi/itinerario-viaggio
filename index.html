@@ -258,6 +258,10 @@ dialog .bigbtn{--dc:var(--tint)}
 .mini .mtxt span{font-size:12px;color:var(--sec)}
 .mini .mbtn{flex:0 0 38px;height:38px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--label);font-size:20px}
 .mini .mbtn svg{width:22px;height:22px}
+.skip{flex:0 0 32px;width:32px;height:38px;border:0;background:transparent;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--label)}
+.skip svg{width:24px;height:24px}
+.gplayer .gbtns{align-items:center}
+.mini .mrow{gap:6px}
 .mini .seek{height:26px;margin-top:2px}
 .mini .mtimes{font-size:11px;margin:-4px 2px 2px}
 body.hasmini .wrap{padding-bottom:84px}
@@ -409,7 +413,7 @@ section[hidden]{display:none}
     <div class="gplayer">
       <input class="seek" type="range" id="gseek" min="0" max="1000" value="0" aria-label="Posizione nel racconto">
       <div class="gtimes"><span id="gcur">0:00</span><span id="grem">-0:00</span></div>
-      <div class="gbtns"><button class="bigbtn fill" type="button" id="gplay">▶︎ Ascolta</button><button class="bigbtn" type="button" id="grestart">↺ Da capo</button></div>
+      <div class="gbtns"><button class="skip" type="button" data-skip="-10" aria-label="Indietro di 10 secondi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 9.5A7.5 7.5 0 1 1 4.5 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4.6 5.2v4.6h4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="12.4" y="16" text-anchor="middle" font-size="7.4" font-weight="700" fill="currentColor" font-family="-apple-system,system-ui,sans-serif">10</text></svg></button><button class="bigbtn fill" type="button" id="gplay">▶︎ Ascolta</button><button class="skip" type="button" data-skip="10" aria-label="Avanti di 10 secondi"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M5.2 9.5A7.5 7.5 0 1 1 4.5 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4.6 5.2v4.6h4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><text x="12.4" y="16" text-anchor="middle" font-size="7.4" font-weight="700" fill="currentColor" font-family="-apple-system,system-ui,sans-serif">10</text></svg></button><button class="bigbtn" type="button" id="grestart">↺ Da capo</button></div>
     </div>
     <details class="gmore" id="gmore"><summary>Scopri il testo</summary><div class="gtext" id="gtext"></div></details>
     <div class="ginfo" id="ginfo"></div>
@@ -421,7 +425,9 @@ section[hidden]{display:none}
   <div class="mrow">
     <div class="mico"></div>
     <button class="mtxt" type="button" id="mopen" aria-label="Apri il racconto"><b id="mtitle"></b><span>Racconto</span></button>
+    <button class="skip" type="button" data-skip="-10" aria-label="Indietro di 10 secondi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 9.5A7.5 7.5 0 1 1 4.5 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4.6 5.2v4.6h4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="12.4" y="16" text-anchor="middle" font-size="7.4" font-weight="700" fill="currentColor" font-family="-apple-system,system-ui,sans-serif">10</text></svg></button>
     <button class="mbtn" type="button" id="mplay" aria-label="Pausa"></button>
+    <button class="skip" type="button" data-skip="10" aria-label="Avanti di 10 secondi"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M5.2 9.5A7.5 7.5 0 1 1 4.5 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4.6 5.2v4.6h4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><text x="12.4" y="16" text-anchor="middle" font-size="7.4" font-weight="700" fill="currentColor" font-family="-apple-system,system-ui,sans-serif">10</text></svg></button>
     <button class="mbtn" type="button" id="mclose" aria-label="Ferma il racconto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <input class="seek" type="range" id="mseek" min="0" max="1000" value="0" aria-label="Posizione nel racconto">
@@ -897,6 +903,17 @@ function speakFrom(i){
   };
   go(0); gUI();
 }
+/* avanti o indietro di qualche secondo: riparte dall'inizio della frase in quel punto */
+function skip(sec){
+  if (!P.key || !P.sents.length) return;
+  const cur = posChars(), target = cur + sec * P.cps; let i = 0;
+  for (let k = 0; k < P.sents.length; k++) if (P.sents[k].start <= target) i = k;
+  if (sec > 0 && i <= P.i) i = P.i + 1;
+  if (sec < 0 && i >= P.i && cur - P.sents[P.i].start < 2 * P.cps) i = P.i - 1;
+  i = Math.max(0, Math.min(i, P.sents.length - 1));
+  if (P.state === "play") speakFrom(i); else { P.i = i; P.state = "pause"; save(); gUI(); }
+}
+document.querySelectorAll("[data-skip]").forEach(b => b.addEventListener("click", () => skip(+b.dataset.skip)));
 function pauseP(){ if (P.state !== "play") return; P.gen++; P.state = "pause"; P.t0 = 0; if (synth) synth.cancel(); audioOff(); save(); gUI(); }
 function stopP(){ P.gen++; P.state = "stop"; P.i = 0; P.t0 = 0; P.minimized = false; if (synth) synth.cancel(); audioOff(); save(); gUI(); }
 function toggleP(){
