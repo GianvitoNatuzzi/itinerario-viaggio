@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#F1F5FF">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon.png?v=2">
+<link rel="apple-touch-icon-precomposed" sizes="180x180" href="../icons/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Varsavia v2">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Varsavia v2">
+<title>Varsavia v2 · 11 – 13 dicembre 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  color-scheme: light only;
+  --bg:#F2F2F7; --card:#ffffff; --label:#000000; --sec:rgba(60,60,67,.62); --ter:rgba(60,60,67,.32);
+  --sep:rgba(60,60,67,.14); --fill:rgba(118,118,128,.12); --fill2:rgba(118,118,128,.18);
+  --tint:#5f7263; --tint-dark:#42544a; --green:#1f7a3a; --greenbg:#E3F7E8; --orange:#b0704f;
+  --d1:#b0704f; --d2:#5b7186; --d3:#7d5a6e;
+  --font:-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
+  --display:-apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--label);font-family:var(--font);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+.wrap{max-width:768px;margin:0 auto;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;font-family:var(--display);letter-spacing:-.02em}
+.sub{color:var(--sec)}
+
+/* Copertina */
+.cover{position:relative;height:62vh;max-height:540px;min-height:360px;overflow:hidden;background:#1d1b19}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 32%}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.74) 100%)}
+.cover-in{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:22px 20px 24px;color:#fff;display:flex;flex-direction:column;gap:6px}
+.kicker{font-size:12px;letter-spacing:.22em;font-weight:700;opacity:.9}
+.cover h1{font-size:48px;line-height:1.02;font-weight:800;color:#fff}
+.cover .when{font-size:17px;opacity:.94}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.glass{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:15px;font-weight:600}
+.glass svg{width:18px;height:18px}
+
+.pad{padding:0 16px}
+.stack{display:flex;flex-direction:column;gap:18px;padding:18px 16px 0}
+
+/* Riepilogo */
+.summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-radius:22px;padding:14px 6px}
+.summary div{text-align:center;min-width:0}
+.summary b{display:block;font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:-.01em}
+.summary span{font-size:12px;color:var(--sec)}
+
+/* Segmented control */
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:2px;border-radius:12px;background:var(--fill)}
+.seg button{appearance:none;border:0;border-radius:10px;padding:8px 4px;background:transparent;cursor:pointer;font-size:15px;font-weight:500;line-height:1.2}
+.seg button small{display:block;font-size:12px;color:var(--sec);font-weight:500}
+.seg button[aria-selected="true"]{background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04);font-weight:700;color:var(--dc)}
+
+/* Card Adesso */
+.nowcard{background:var(--card);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.nowcard .lbl{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--dc)}
+.nowrow{display:flex;gap:14px;align-items:center}
+.ring{width:58px;height:58px;border-radius:50%;flex:0 0 58px;display:grid;place-items:center}
+.ring span{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.nowrow h3{font-size:20px;font-weight:700}
+.nowrow p{margin:2px 0 0;font-size:15px;color:var(--sec)}
+.alert{padding:10px 12px;border-radius:14px;background:#FFF4E5;color:#7a4a12;font-size:14px;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bigbtn{display:flex;justify-content:center;align-items:center;gap:6px;min-height:46px;border-radius:14px;border:0;background:var(--fill);font-size:15px;font-weight:600;cursor:pointer;text-align:center;padding:0 10px}
+.bigbtn.fill{background:var(--dc);color:#fff}
+.bigbtn.dark{background:#000;color:#fff}
+.bigbtn.ok{background:var(--greenbg);color:var(--green)}
+
+/* Intestazione giorno */
+.dayhead{display:flex;flex-direction:column;gap:8px}
+.banner{width:100%;height:160px;object-fit:cover;border-radius:22px;background:#ddd}
+@media (min-width:640px){.banner{height:224px}}
+.dayhead .lbl{margin-top:6px;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--dc)}
+.dayhead h2{font-size:30px;line-height:1.1;font-weight:800}
+.dayhead p{margin:0;font-size:15px;color:var(--sec)}
+.nowpill{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--dc);color:#fff;font-size:14px;font-weight:600}
+.nowpill::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.warn{padding:14px 16px;border-radius:22px;background:#FFF4E5;font-size:15px;color:#5c3a10}
+.warn strong{display:block;color:var(--d1);margin-bottom:4px}
+
+/* Liste raggruppate */
+.group{display:flex;flex-direction:column;gap:8px}
+.ghead{font-size:13px;font-weight:600;color:var(--sec);padding-left:16px;letter-spacing:.02em;text-transform:uppercase}
+.list{background:var(--card);border-radius:22px;overflow:hidden}
+.row{display:flex;flex-wrap:wrap;column-gap:12px;padding:14px 12px 14px 16px;align-items:flex-start;position:relative}
+.chips.full{gap:5px}
+.chips.full .chip{padding-left:9px;padding-right:9px}
+.chips.full .chip.edit{padding:4px 6px}
+.chips.full .chip.att{padding:4px 8px}
+.chips.full,.fullnote{flex:0 0 100%;padding-left:64px;margin-top:8px}
+.fullnote{display:flex;flex-direction:column;gap:8px}
+.fullnote .flag{margin-top:0}
+.chips .brk{flex-basis:100%;height:0}
+.flag .chip{white-space:normal;text-align:left}
+.row + .row::before{content:"";position:absolute;top:0;left:80px;right:0;height:1px;background:var(--sep)}
+.row.current{background:#FBF7F3}
+.tcol{width:52px;flex:0 0 52px;padding-top:1px}
+.tcol b{display:block;font-size:15px;font-weight:600;color:var(--dc)}
+.tcol small{display:block;font-size:12px;color:var(--sec)}
+.row .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.row h3{font-family:var(--font);letter-spacing:0;font-size:17px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.row .desc{margin:0;font-size:14px;color:var(--sec)}
+.row.done h3{text-decoration:line-through;color:var(--ter)}
+.row.note .tcol b{color:var(--sec);font-weight:500}
+.row.note .body{font-size:15px;color:var(--sec);padding-top:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 11px;border-radius:999px;background:var(--fill);font-size:13px;font-weight:600;border:0;cursor:pointer;white-space:nowrap}
+.chip svg{width:14px;height:14px;flex:0 0 14px}
+.chip.move{font-weight:500;cursor:default;white-space:normal}
+.chip.bolt{background:#E2F7EC;color:#0b6b3a;cursor:pointer;font-weight:600}
+.boltsheet{flex-direction:column;align-items:stretch}
+.boltsheet .two{width:100%}
+.chip.map{background:var(--greenbg);color:var(--green)}
+.chip.go{background:var(--dc);color:#fff}
+.chip.edit{background:transparent;color:var(--sec);padding:4px 6px;min-width:32px;justify-content:center}
+.badge{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.badge.pending{background:#FFF4E5;color:#9a5b14}
+.badge.ok{background:var(--greenbg);color:var(--green)}
+.badge.mod{background:var(--fill);color:var(--sec)}
+.flag{margin-top:6px;padding:10px 12px;border-radius:14px;background:#FFF4E5;font-size:14px;color:#5c3a10}
+.flag button{margin-top:8px}
+.check{flex:0 0 44px;width:44px;height:44px;margin:-6px -4px 0 0;border:0;background:transparent;padding:0;display:grid;place-items:center;cursor:pointer}
+.check i{width:28px;height:28px;border-radius:50%;border:2px solid var(--ter);display:grid;place-items:center}
+.check svg{width:16px;height:16px;opacity:0}
+.row.done .check i{background:var(--dc);border-color:var(--dc)}
+.row.done .check svg{opacity:1}
+.foot{padding:14px 16px;border-radius:22px;background:var(--card);font-size:15px;color:var(--sec)}
+
+/* Sezioni */
+.sec-head{display:flex;flex-direction:column;gap:4px;padding:calc(20px + env(safe-area-inset-top)) 16px 0}
+.sec-head h1{font-size:34px;line-height:1.1;font-weight:800}
+.sec-head p{margin:0;font-size:15px;color:var(--sec)}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{appearance:none;border:0;border-radius:999px;padding:8px 16px;background:var(--fill);font-size:15px;font-weight:600;cursor:pointer;min-height:38px}
+.filters button[aria-pressed="true"]{background:var(--fc);color:#fff}
+.mapbox{position:relative;height:380px;border-radius:24px;overflow:hidden;background:#EEF1EC}
+#map,#mapfallback{position:absolute;inset:0}
+#mapfallback{display:none}
+#mapfallback svg{width:100%;height:100%;display:block}
+.sheet{position:absolute;left:10px;right:10px;bottom:10px;z-index:500;border-radius:20px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.16);padding:12px 12px 12px 16px;display:none;align-items:center;gap:12px}
+.sheet b{display:block;font-size:17px}
+.sheet span{font-size:14px;color:var(--sec)}
+.sheet .bigbtn{min-height:40px;padding:0 16px;--dc:var(--tint)}
+.mapcap{font-size:12px;color:var(--sec);padding-left:6px}
+.pin{width:28px;height:28px;border-radius:50%;background:#5f7263;border:2px solid #fff;color:#fff;font:700 12px/24px var(--font);text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.pin.sel{width:34px;height:34px;line-height:30px;background:#b0704f;font-size:14px}
+.pin.dim{opacity:.35}
+.leaflet-div-icon{background:none;border:none}
+.prow{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;cursor:pointer;position:relative;width:100%;border:0;background:transparent;text-align:left}
+.prow + .prow::before{content:"";position:absolute;top:0;left:56px;right:0;height:1px;background:var(--sep)}
+.prow.sel{background:#FBF7F3}
+.num{flex:0 0 28px;height:28px;border-radius:50%;background:#5f7263;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.prow.sel .num{background:#b0704f}
+.prow .nm{flex:1;min-width:0;font-size:16px}
+.prow .nm small{display:block;font-size:13px;color:var(--sec)}
+.prow a{font-size:15px;font-weight:600;color:var(--tint-dark);padding:8px 4px}
+
+.card{background:var(--card);border-radius:22px;padding:14px 16px}
+.card strong{display:block;font-size:17px;font-weight:700;margin-bottom:4px}
+.card p{margin:0;font-size:15px;color:var(--sec)}
+details.card summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:700}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary svg{width:18px;height:18px;transition:transform .2s}
+details[open].card summary svg{transform:rotate(180deg)}
+details.card p{margin-top:6px}
+.remind{display:flex;flex-direction:column;gap:10px}
+.remind .top{display:flex;gap:12px;align-items:flex-start}
+.remind .ic{width:36px;height:36px;border-radius:10px;background:#FF3B30;display:grid;place-items:center;flex:0 0 36px}
+.remind .ic svg{width:20px;height:20px}
+.progress{display:flex;align-items:center;gap:10px;padding:0 4px}
+.progress .bar{flex:1;height:6px;border-radius:3px;background:var(--fill2);overflow:hidden}
+.progress .bar i{display:block;height:100%;background:var(--d1);transition:width .3s}
+.progress span{font-size:13px;font-weight:600;color:var(--sec)}
+.story{background:var(--card);border-radius:24px;overflow:hidden}
+.story img{width:100%;height:auto;background:#2b2826}
+.story .sb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.story .lbl{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.story h3{font-size:20px;font-weight:700;line-height:1.25}
+.story p{margin:0;font-size:15px;color:var(--sec)}
+.story p b{color:var(--label);font-weight:600}
+.story .two{margin-top:6px}
+
+/* Avviso vicinanza */
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-140%);transition:transform .35s;z-index:2000;width:min(560px,calc(100% - 24px));display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.toast.show{transform:translate(-50%,0)}
+.toast img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:0 0 44px;background:#2b2826}
+.toast div{flex:1;min-width:0;font-size:13px}
+.toast b{display:block}
+.toast span{color:var(--sec)}
+.toast button{border:0;background:none;font-weight:700;color:var(--d1);font-size:15px;padding:8px;cursor:pointer}
+
+/* Modifica */
+dialog{border:0;padding:0;border-radius:24px;width:min(520px,calc(100% - 24px));background:var(--bg);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog form{padding:18px 16px 16px;display:flex;flex-direction:column;gap:12px}
+dialog h2{font-size:22px;font-weight:800}
+.field{display:flex;flex-direction:column;gap:4px;background:var(--card);border-radius:14px;padding:8px 12px}
+.field label{font-size:12px;font-weight:600;color:var(--sec)}
+.field input,.field textarea{border:0;outline:0;font:inherit;font-size:17px;background:transparent;padding:2px 0;resize:vertical;color:var(--label)}
+.toggle{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:12px;font-size:16px}
+.toggle input{width:22px;height:22px;accent-color:#9a5b14}
+dialog .orig{font-size:13px;color:var(--sec);padding:0 4px}
+dialog .three{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+dialog .three > [hidden] + .bigbtn{grid-column:1/-1}
+dialog .bigbtn{--dc:var(--tint)}
+.chip.story{background:#EFE7FF;color:#4b2f8a}
+.rowedit{position:absolute;top:56px;right:14px;min-height:30px}
+.chips.full .chip.story{padding:4px 8px;min-width:32px;justify-content:center}
+#guidedlg{max-height:calc(100% - 24px)}
+#guidedlg form{max-height:calc(100dvh - 40px);overflow:auto}
+#guidedlg .gtop{display:flex;align-items:flex-start;gap:12px}
+#guidedlg .gtop h2{flex:1;min-width:0}
+.gx:focus:not(:focus-visible){outline:none}
+.gx{flex:0 0 30px;width:30px;height:30px;margin-top:2px;border-radius:50%;border:0;padding:0;background:#ff3b30;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.gx svg{width:16px;height:16px}
+.gmore{background:var(--card);border-radius:16px;padding:0 6px}
+.gmore summary{list-style:none;cursor:pointer;padding:13px 8px;font-size:16px;font-weight:600;color:var(--tint);display:flex;justify-content:space-between;align-items:center}
+.gmore summary::-webkit-details-marker{display:none}
+.gmore summary::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-4px 6px 0 0;transition:transform .2s}
+.gmore[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.gmore .gtext{padding:0 2px 6px}
+#guidedlg .gbrief{font-size:16px;font-weight:600;line-height:1.4}
+.gplayer{display:flex;flex-direction:column;gap:6px;background:var(--card);border-radius:16px;padding:12px 12px 10px}
+.gplayer .gbtns{display:flex;gap:8px;margin-top:4px}
+.gplayer .gbtns .bigbtn{flex:1}
+.gtimes{display:flex;justify-content:space-between;font-size:12px;color:var(--sec);font-variant-numeric:tabular-nums}
+.seek{-webkit-appearance:none;appearance:none;width:100%;height:30px;touch-action:none;background:transparent;margin:0;--pct:0%;cursor:pointer}
+.seek::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(to right,#4b2f8a var(--pct),#d8d3e4 var(--pct))}
+.seek::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(to right,#4b2f8a var(--pct),#d8d3e4 var(--pct))}
+.seek::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#4b2f8a;margin-top:-6.5px;border:0;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#4b2f8a;border:0}
+.gy{flex:0 0 30px;width:30px;height:30px;margin-top:2px;border-radius:50%;border:0;padding:0;background:#ffbd2e;color:#6b4a00;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.gy svg{width:16px;height:16px}
+.gy:focus:not(:focus-visible){outline:none}
+.mini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:1450;width:min(420px,calc(100% - 28px));border-radius:18px;background:rgba(250,250,252,.9);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 8px 26px rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.9);padding:8px 10px 4px}
+.mini .mrow{display:flex;align-items:center;gap:10px}
+.mini .mico{flex:0 0 38px;height:38px;border-radius:10px;background:#EFE7FF;color:#4b2f8a;display:grid;place-items:center}
+.mini .mico svg{width:20px;height:20px}
+.mini .mtxt{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.mini .mtxt b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .mtxt span{font-size:12px;color:var(--sec)}
+.mini .mbtn{flex:0 0 38px;height:38px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--label);font-size:20px}
+.mini .mbtn svg{width:22px;height:22px}
+.mini .seek{height:26px;margin-top:2px}
+.mini .mtimes{font-size:11px;margin:-4px 2px 2px}
+body.hasmini .wrap{padding-bottom:84px}
+.gtext p{font-size:16px;line-height:1.55;margin:0 0 12px;padding:6px 8px;border-radius:10px;transition:background .3s}
+.gtext p.on{background:#EFE7FF}
+.ginfo{background:var(--card);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.45}
+.ginfo b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--sec);margin-bottom:4px}
+.gsrc{font-size:14px;font-weight:600;color:var(--tint)}
+.gvoice{font-size:12px;color:var(--sec);line-height:1.4}
+.addstop{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:16px;border:1.5px dashed #c7c7cc;background:transparent;color:var(--tint);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.addstop svg{width:20px;height:20px}
+[hidden]{display:none!important}
+.dayhead{position:relative}
+.addtop{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--tint);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:2}
+.addtop svg{width:24px;height:24px}
+.gone{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--sec)}
+.gone b{color:var(--label);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.gone div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gone span{text-decoration:line-through;min-width:0}
+.bigbtn.danger{background:transparent;color:#d0342c;box-shadow:inset 0 0 0 1.5px #f2c4c0}
+.field select{border:0;outline:0;font:inherit;font-size:17px;background:transparent;padding:2px 0;color:var(--label)}
+.thumbs{flex:0 0 100%;padding-left:64px;margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.thumbs button{width:52px;height:52px;border-radius:10px;border:0;padding:0;overflow:hidden;background:var(--fill);cursor:pointer;font-size:11px;font-weight:700;color:var(--sec)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.chip.att{padding:4px 8px;min-width:32px;justify-content:center}
+.chip.att b{background:var(--tint);color:#fff;border-radius:999px;padding:0 6px;font-size:11px}
+.chip.menu{background:#FFF1E0;color:#8a4b12}
+.attlist{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}
+.attitem{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px}
+.attitem .pv{width:56px;height:56px;border-radius:10px;overflow:hidden;background:var(--fill);flex:0 0 56px;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--sec)}
+.attitem .pv img{width:100%;height:100%;object-fit:cover}
+.attitem .nm{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.attitem a,.attitem button{font-size:13px;font-weight:600}
+.attitem button.del{background:transparent;border:0;color:#c0392b;cursor:pointer;padding:6px}
+.attempty{font-size:14px;color:var(--sec);padding:4px}
+.addfile{position:relative;overflow:hidden}
+.addfile input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#viewdlg{width:min(720px,calc(100% - 16px));background:#000}
+#viewdlg img{display:block;max-width:100%;max-height:80vh;margin:0 auto}
+#viewdlg .vbar{display:flex;justify-content:space-between;gap:8px;padding:10px}
+
+/* Barra in basso */
+nav.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:1500;width:min(420px,calc(100% - 40px));height:64px;border-radius:32px;background:rgba(255,255,255,.84);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(0,0,0,.14);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;padding:0 6px}
+nav.bottom button{appearance:none;border:0;background:none;font-size:11px;font-weight:600;color:var(--sec);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;margin:6px 0;border-radius:26px;cursor:pointer}
+nav.bottom button svg{width:24px;height:24px}
+nav.bottom button[aria-current="page"]{background:rgba(95,114,99,.15);color:var(--tint-dark)}
+section[hidden]{display:none}
+@media (max-width:370px){.summary{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}.cover h1{font-size:42px}}
+
+/* ================= v2: nuovo design ================= */
+:root{--bg:#F1F5FF;--soft:#E1EAFF;--done:#42AE49;--sky:#0A84FF;--tint:#0A84FF;--tint-dark:#0060DF}
+html,body{transition:background-color .45s ease}
+.v2tag{font-size:13px;padding:6px 12px}
+/* card Adesso: piena, nel colore del giorno */
+.nowcard{background:var(--grad);color:#fff;box-shadow:0 14px 30px var(--shc)}
+.nowcard .lbl{color:#fff}
+.nowcard .nowrow p{color:rgba(255,255,255,.86)}
+.nowcard .ring span{background:var(--dc);color:#fff}
+.nowcard .alert{background:rgba(255,255,255,.2);color:#fff}
+.nowcard .bigbtn{background:rgba(255,255,255,.22);color:#fff}
+.nowcard .bigbtn[data-done]{background:var(--done);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.nowcard .bigbtn.fill{background:#fff;color:var(--dc)}
+.nowpill{background:var(--dc)}
+/* + azzurro */
+.addtop{background:var(--sky);color:#fff;box-shadow:0 6px 16px rgba(10,132,255,.4)}
+.addstop{color:var(--sky)}
+/* giorni: bolla di vetro */
+.seg{position:relative}
+.seg button{position:relative;z-index:1;transition:color .3s}
+.seg button[aria-selected="true"]{background:transparent;box-shadow:none}
+.seg .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.segthumb{position:absolute;top:2px;bottom:2px;left:0;width:0;border-radius:10px;background:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.86) 100%);border:.5px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px rgba(0,0,0,.05),0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04);-webkit-backdrop-filter:blur(6px) saturate(2);backdrop-filter:blur(6px) saturate(2);transform:translateX(var(--x,0)) scale(var(--sx,1),var(--sy,1));transition:transform .55s cubic-bezier(.3,1.5,.55,1),width .55s cubic-bezier(.3,1.5,.55,1);pointer-events:none}
+.segthumb.stretch,.navthumb.stretch{--sx:1.16;--sy:.86}
+/* barra in basso: icone colorate e bolla di vetro */
+nav.bottom button{position:relative;z-index:1;margin:6px 0;transition:color .3s}
+nav.bottom button svg{color:var(--ic);transition:transform .35s cubic-bezier(.3,1.6,.55,1)}
+nav.bottom button[aria-current="page"]{background:transparent;color:var(--nc);font-weight:700}
+nav.bottom button[aria-current="page"] svg{transform:scale(1.12)}
+.navthumb{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.75) 0%,rgba(255,255,255,.25) 100%),var(--nt,rgba(88,86,214,.18));-webkit-backdrop-filter:blur(6px) saturate(2.2) brightness(1.06);backdrop-filter:blur(6px) saturate(2.2) brightness(1.06);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -2px 4px rgba(0,0,0,.06),0 6px 16px rgba(0,0,0,.10);transform:translateX(var(--x,0)) scale(var(--sx,1),var(--sy,1));transition:transform .6s cubic-bezier(.3,1.5,.55,1),width .6s cubic-bezier(.3,1.5,.55,1),background .35s ease;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.segthumb,.navthumb{transition:none}}
+/* righe delle tappe */
+.row.current{background:var(--soft)}
+.row .body[data-stop]{cursor:pointer}
+.row h3 .chev{display:inline-block;width:7px;margin-left:7px;color:#C7C7CC;vertical-align:1px}
+.row h3 .chev svg{width:7px;height:12px;display:block}
+.row.done .check i{background:var(--done);border-color:var(--done)}
+.row.done h3{text-decoration:none;color:#8E8E93}
+.row.done .chips.full,.row.done .rowedit,.row.done .fullnote,.row.done .thumbs,.row.done .badge{display:none}
+.chips.full .chip.ico{width:34px;min-width:34px;height:32px;padding:0;justify-content:center}
+.chips.full .chip.ico svg{width:16px;height:16px;flex-basis:16px}
+.chips.full .chip.att.ico b{position:absolute;margin:-22px -24px 0 0}
+.chip.att{position:relative;background:var(--fill);color:#6C6C70}
+.chip.story{background:#EFE7FF;color:#4b2f8a}
+.chip.map{background:#FFE9EC;color:#C42B40}
+.chip.go{background:var(--soft);color:var(--dc)}
+.chip.menu{background:#FFF1E0;color:#B45309}
+/* scheda della tappa */
+#stopdlg{width:min(560px,100%);max-width:100%;height:100dvh;max-height:100dvh;margin:0 auto;border-radius:0;background:var(--bg)}
+@media (min-width:600px){#stopdlg{height:auto;max-height:calc(100dvh - 40px);margin:auto;border-radius:28px}}
+#stopform{padding:0;gap:0;display:block;height:100%;overflow:auto;background:var(--bg)}
+.sphoto{position:relative;height:250px;background:#2b3440}
+.sphoto img{width:100%;height:100%;object-fit:cover}
+.sback{position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);display:grid;place-items:center;cursor:pointer;color:#000}
+.sback svg{width:11px;height:18px}
+.sbody{position:relative;margin-top:-28px;background:var(--bg);border-radius:28px 28px 0 0;padding:20px 16px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.shead{display:flex;flex-direction:column;gap:3px;padding:0 4px}
+.swhen{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--dc)}
+.sbody h2{font-size:26px;line-height:1.18;font-weight:800}
+.sdesc{margin:0;font-size:15px;color:var(--sec)}
+.slabel{font-size:13px;font-weight:600;color:var(--sec);letter-spacing:.02em;padding:0 0 6px 14px;text-transform:uppercase}
+.sarrive{background:#fff;border-radius:18px;padding:12px 12px 12px 14px;display:flex;align-items:center;gap:12px}
+.sarrive .ic{flex:0 0 40px;height:40px;border-radius:11px;display:grid;place-items:center}
+.sarrive .ic svg{width:22px;height:22px}
+.sarrive .ic.walk{background:var(--fill);color:#3A3A3C}
+.sarrive .ic.bolt{background:#E2F7EC;color:#0b6b3a}
+.sarrive .tx{flex:1;min-width:0}
+.sarrive b{display:block;font-size:16px}
+.sarrive .tx span{font-size:14px;color:var(--sec)}
+.scall{min-height:40px;padding:0 16px;border:0;border-radius:20px;background:#0E7A43;color:#fff;font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer}
+.scall svg{width:17px;height:17px}
+.sacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sacts > *{border:0;border-radius:14px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;background:#fff;cursor:pointer;color:var(--label);padding:0}
+.sacts svg{width:20px;height:20px}
+.sacts .primary{background:var(--grad);color:#fff;box-shadow:0 10px 22px var(--shc)}
+.sacts .map{color:#C42B40}
+.sacts .att{color:#6C6C70}
+.sacts .fatta{color:#2E8B36}
+.sacts .fatta.on{background:var(--done);color:#fff}
+.sacts .fatta .ring0{width:18px;height:18px;border-radius:50%;border:2px solid currentColor}
+.sacts .off{opacity:.35;cursor:default}
+.sstory{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:19px;background:#E3D3FF;box-shadow:inset 0 0 0 1px rgba(109,40,217,.18);text-align:left;cursor:pointer;font:inherit;color:var(--label)}
+.sstory .ic{flex:0 0 44px;height:44px;border-radius:12px;background:#6D28D9;color:#fff;display:grid;place-items:center}
+.sstory .ic svg{width:24px;height:24px}
+.sstory .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.sstory .tx b{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5B21B6}
+.sstory .tx span{font-size:15px;line-height:1.35}
+.sstory .play{flex:0 0 38px;height:38px;border-radius:50%;background:#6D28D9;color:#fff;box-shadow:0 6px 14px rgba(109,40,217,.4);display:grid;place-items:center}
+.sstory .play svg{width:15px;height:15px}
+.slist{background:#fff;border-radius:18px;overflow:hidden}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 16px;font-size:16px;position:relative}
+.srow > span:first-child{color:var(--sec)}
+.srow > span:last-child{text-align:right}
+.srow + .srow::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--sep)}
+.srow.link{color:var(--dc)}
+.srow.link svg{width:8px;height:14px;color:#C7C7CC;flex:0 0 8px}
+/* racconto: -10 / play / +10 */
+.gplayer .gbtns{justify-content:center;align-items:center;gap:26px;margin-top:2px}
+.skip{flex:0 0 46px;width:46px;height:46px;border:0;background:transparent;padding:0;display:grid;place-items:center;cursor:pointer;color:#4b2f8a}
+.skip svg{width:32px;height:32px}
+.gplaybtn{flex:0 0 62px;width:62px;height:62px;border-radius:50%;border:0;background:#6D28D9;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px rgba(109,40,217,.4)}
+.gplaybtn svg{width:26px;height:26px}
+.grestart{align-self:center;border:0;background:transparent;color:var(--sec);font:inherit;font-size:14px;font-weight:600;min-height:36px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="sec-giorni">
+  <header class="cover">
+    <img src="../img/copertina.jpg" alt="Varsavia di sera, con la neve sui tetti e le luci di Natale">
+    <div class="cover-in">
+      <div class="kicker">POLONIA · DICEMBRE · NATALE</div>
+      <h1>Varsavia</h1>
+      <div class="when">11 – 13 dicembre 2026 · il nostro weekend</div>
+      <div class="pills">
+        <span class="glass v2tag">Versione 2</span>
+        <span class="glass" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><span id="livecount">0 di 0 tappe fatte</span></span>
+      </div>
+    </div>
+  </header>
+  <div class="stack">
+    <div class="summary" id="summary"></div>
+    <div class="seg" role="tablist" aria-label="Giorni" id="daytabs"></div>
+    <div id="nowslot"></div>
+    <div id="dayview" style="display:flex;flex-direction:column;gap:18px"></div>
+  </div>
+</section>
+
+<section id="sec-mappa" hidden>
+  <div class="sec-head">
+    <h1>La mappa del viaggio</h1>
+    <p>Tutti i punti che visiterai, numerati in ordine di visita. Tocca un numero nell'elenco per vederlo sulla mappa.</p>
+  </div>
+  <div class="stack">
+    <div class="filters" id="filters" role="group" aria-label="Filtra per giorno"></div>
+    <div class="mapbox">
+      <div id="map" role="region" aria-label="Mappa interattiva"></div>
+      <div id="mapfallback" role="img" aria-label="Mappa statica dei 26 punti"></div>
+      <div class="sheet" id="sheet" aria-live="polite"></div>
+    </div>
+    <div class="mapcap" id="mapcap">Mappa © contributori di <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="text-decoration:underline">OpenStreetMap</a></div>
+    <div class="group">
+      <div class="ghead" id="plisthead">Tutti i 26 punti</div>
+      <div class="list" id="points"></div>
+    </div>
+    <p class="mapcap" id="murnote">* MUR MUR alle 13:00: orario richiesto al ristorante, in attesa di conferma.</p>
+  </div>
+</section>
+
+<section id="sec-storie" hidden>
+  <div class="sec-head">
+    <h1>Le scritte per le storie</h1>
+    <p>Le tue 10 scritte bianche, abbinate ai momenti del viaggio — con l'esempio della foto da scattare.</p>
+  </div>
+  <div class="stack">
+    <details class="card" open>
+      <summary>Come usarle <svg viewBox="0 0 24 24" fill="none" stroke="rgba(60,60,67,.5)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></summary>
+      <p>Sono bianche: spariscono sulla neve e sul cielo chiaro. Mettile solo su foto con lo sfondo scuro — sera, luci di Natale, tavoli di legno, cappotto scuro — oppure aggiungi una leggera ombra dietro la scritta su Instagram. Una sola scritta per storia, al centro o in basso, senza coprire volti e piatti. Scatta in verticale 9:16 e lascia lo spazio libero dove andrà la scritta.</p>
+    </details>
+    <div class="card remind">
+      <div class="top">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+        <div><strong>Promemoria per le storie</strong><p>Un avviso sul telefono per ognuno dei 10 momenti, all'ora del programma. Funziona anche con l'app chiusa: tocca il pulsante e conferma "Aggiungi" nel calendario.</p></div>
+      </div>
+      <a class="bigbtn dark" href="../promemoria-storie.ics">Attiva i promemoria</a>
+      <button class="bigbtn" id="geobtn" type="button">Avvisami quando sono vicina</button>
+      <p id="geostate" style="font-size:13px">Con l'app aperta: quando arrivi vicino a un punto da storia compare un avviso qui in alto. La posizione resta sul telefono.</p>
+    </div>
+    <div class="progress"><div class="bar"><i id="pbar" style="width:0"></i></div><span id="ptext">0 di 10 pubblicate</span></div>
+    <div id="stories" style="display:flex;flex-direction:column;gap:14px"></div>
+    <p class="foot">Ultima storia di venerdì: riusa «postcard from WARSAW» come copertina dell'highlight «WARSAW ❄️».</p>
+  </div>
+</section>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="editdlg" aria-labelledby="edittitle">
+  <form method="dialog" id="editform">
+    <h2 id="edittitle">Modifica tappa</h2>
+    <div class="field" id="f-dayrow" hidden><label for="f-day">Giorno</label><select id="f-day"></select></div>
+    <div class="field"><label for="f-t">Orario</label><input id="f-t" autocomplete="off"></div>
+    <div class="field"><label for="f-n">Nome</label><input id="f-n" autocomplete="off"></div>
+    <div class="field"><label for="f-d">Nota</label><textarea id="f-d" rows="3"></textarea></div>
+    <label class="toggle" for="f-p">Da confermare<input type="checkbox" id="f-p"></label>
+    <div class="orig" id="f-orig"></div>
+    <div class="three">
+      <button class="bigbtn" type="button" id="f-reset">Ripristina originale</button>
+      <button class="bigbtn fill" type="submit" id="f-save" value="save">Salva</button>
+    </div>
+    <button class="bigbtn danger" type="button" id="f-del">Elimina tappa</button>
+    <button class="bigbtn" type="submit" value="cancel" style="background:transparent;color:var(--sec)">Annulla</button>
+  </form>
+</dialog>
+
+
+<dialog id="guidedlg" aria-labelledby="guidetitle">
+  <form method="dialog">
+    <div class="gtop"><h2 id="guidetitle"></h2>
+      <button class="gy" type="button" id="gmin" aria-label="Riduci e continua ad ascoltare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>
+      <button class="gx" type="submit" value="close" aria-label="Chiudi e ferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+    <p class="gbrief" id="gbrief"></p>
+    <div class="gplayer">
+      <input class="seek" type="range" id="gseek" min="0" max="1000" value="0" aria-label="Posizione nel racconto">
+      <div class="gtimes"><span id="gcur">0:00</span><span id="grem">-0:00</span></div>
+      <div class="gbtns"><button class="skip" type="button" data-skip="-10" aria-label="Indietro di 10 secondi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5A8 8 0 1 1 5.2 8.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M14.6 2 12 4.5l2.6 2.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="15.6" text-anchor="middle" font-size="7.6" font-weight="700" fill="currentColor" font-family="-apple-system,system-ui,sans-serif">10</text></svg></button><button class="gplaybtn" type="button" id="gplay" aria-label="Ascolta"></button><button class="skip" type="button" data-skip="10" aria-label="Avanti di 10 secondi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5A8 8 0 1 0 18.8 8.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M9.4 2 12 4.5 9.4 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><text x="12" y="15.6" text-anchor="middle" font-size="7.6" font-weight="700" fill="currentColor" font-family="-apple-system,system-ui,sans-serif">10</text></svg></button></div>
+      <button class="grestart" type="button" id="grestart">↺ Da capo</button>
+    </div>
+    <details class="gmore" id="gmore"><summary>Scopri il testo</summary><div class="gtext" id="gtext"></div></details>
+    <div class="ginfo" id="ginfo"></div>
+    <a class="gsrc" id="gsrc" target="_blank" rel="noopener"></a>
+    <p class="gvoice">La voce è quella del telefono. Per una voce più naturale, su iPhone scarica una voce italiana “Avanzata” o “Premium” in Impostazioni › Accessibilità › Contenuto letto › Voci › Italiano.</p>
+  </form>
+</dialog>
+<div class="mini" id="mini" hidden>
+  <div class="mrow">
+    <div class="mico"></div>
+    <button class="mtxt" type="button" id="mopen" aria-label="Apri il racconto"><b id="mtitle"></b><span>Racconto</span></button>
+    <button class="mbtn" type="button" id="mplay" aria-label="Pausa"></button>
+    <button class="mbtn" type="button" id="mclose" aria-label="Ferma il racconto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <input class="seek" type="range" id="mseek" min="0" max="1000" value="0" aria-label="Posizione nel racconto">
+  <div class="gtimes mtimes"><span id="mcur">0:00</span><span id="mrem">-0:00</span></div>
+</div>
+<dialog id="stopdlg" aria-labelledby="stoptitle"><form method="dialog" id="stopform"></form></dialog>
+<dialog id="attdlg" aria-labelledby="atttitle">
+  <form method="dialog">
+    <h2 id="atttitle">Allegati</h2>
+    <p class="orig" id="attsub"></p>
+    <div class="attlist" id="attlist"></div>
+    <label class="bigbtn fill addfile">Aggiungi foto o file<input type="file" id="attinput" multiple accept="image/*,application/pdf"></label>
+    <p class="orig">Restano salvati solo su questo telefono, anche senza internet.</p>
+    <button class="bigbtn" type="submit" value="close" style="background:transparent;color:var(--sec)">Chiudi</button>
+  </form>
+</dialog>
+<dialog id="viewdlg" aria-label="Anteprima allegato">
+  <form method="dialog"><img id="viewimg" alt=""><div class="vbar"><a class="bigbtn" id="viewopen" target="_blank" rel="noopener">Apri a schermo intero</a><button class="bigbtn fill" type="submit">Chiudi</button></div></form>
+</dialog>
+
+<nav class="bottom" aria-label="Sezioni">
+  <i class="navthumb" aria-hidden="true"></i>
+  <button data-sec="giorni" aria-current="page" style="--ic:#5856D6;--nc:#4B49C8" data-tint="rgba(88,86,214,.18)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Giorni</button>
+  <button data-sec="mappa" style="--ic:#E0384F;--nc:#C42B40" data-tint="rgba(224,56,79,.17)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Mappa</button>
+  <button data-sec="storie" style="--ic:#E1306C;--nc:#B8235A" data-tint="rgba(225,48,108,.16)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18.5h4"/></svg>Storie</button>
+</nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+"use strict";
+/* ---------- Dati: SOLO dal PDF "Itinerario di Varsavia 11–13 dicembre 2026" ---------- */
+/* Coordinate ricavate da OpenStreetMap (Nominatim) a partire da nomi e indirizzi del PDF. */
+const LL = {
+  waw:[52.16307,20.97081], hotel:[52.22667,21.04186], castello:[52.24790,21.01528], zamkowy:[52.24787,21.01374],
+  cattedrale:[52.24888,21.01367], campana:[52.24931,21.01402], rynek:[52.24977,21.01252], gosciniec:[52.24899,21.00925],
+  krasinskich:[52.24937,21.00582], barbakan:[52.25059,21.01002], nowemiasto:[52.25304,21.00836], bulwary:[52.24030,21.03264],
+  fontanny:[52.25397,21.01128], krakowskie:[52.23954,21.01702], nowyswiat:[52.23483,21.01866], trzechkrzyzy:[52.22975,21.02211],
+  defilad:[52.23176,21.00578], swietokrzyski:[52.23382,21.00472], loulou:[52.22682,20.97968], politechnika:[52.22046,21.01080],
+  koszyki:[52.22222,21.01102], brokla:[52.23332,21.01343], pkin:[52.23177,21.00580], zlote:[52.23007,21.00244],
+  murmur:[52.22882,20.99773], highline:[52.22883,21.00005], browary:[52.23501,20.98786], norblin:[52.23228,20.99083],
+  amar:[52.23182,20.99103], lazienki:[52.21262,21.03395], palac:[52.21506,21.03581], bambino:[52.22679,21.01756],
+  zapiecek:[52.23180,21.01963]
+};
+/* Punto della mappa (1–26) collegato a ogni luogo */
+const PT = {waw:1,hotel:2,castello:3,zamkowy:3,cattedrale:4,campana:4,rynek:5,gosciniec:6,krasinskich:7,barbakan:8,nowemiasto:9,bulwary:10,fontanny:11,krakowskie:12,nowyswiat:13,trzechkrzyzy:14,defilad:15,pkin:15,loulou:16,politechnika:17,koszyki:18,zlote:19,murmur:20,highline:21,browary:22,norblin:23,amar:23,lazienki:24,palac:24,bambino:25,zapiecek:26};
+const WALK = "A piedi";
+/* Destinazioni da incollare in Bolt (indirizzi dal PDF) */
+const BOLT_ADDR = {hotel:"ibis budget Warszawa Centrum, Zagórna 1, Warszawa", castello:"Plac Zamkowy, Warszawa", loulou:"Kolejowa 43A, Warszawa",
+  politechnika:"Plac Politechniki 1, Warszawa", brokla:"Kazimierza Brokla, Warszawa", lazienki:"Łazienki Królewskie, Warszawa",
+  bambino:"Hoża 19, Warszawa", waw:"Lotnisko Chopina, Warszawa"};
+const DAYS = [
+ { id:"ven", date:"2026-12-11", short:"Ven 11", label:"Venerdì 11 dicembre", color:"#D23F4F", banner:"../img/giorno-1.jpg",
+   bannerAlt:"Il Castello Reale e la Colonna di Sigismondo",
+   title:"Centro storico, luoghi iconici e Natale", intro:"Dal Castello alla Città Vecchia, poi luminarie e mercatini.",
+   items:[
+    {sec:"Mattina — dal Castello alla Città Vecchia"},
+    {id:"waw1", t:"08:15", n:"Arrivo a WAW", d:"Ritiro bagagli, poi Bolt in hotel", ll:"waw"},
+    {id:"hotel", t:"09:15", n:"Hotel ibis budget", d:"Deposito zaini alla reception", m:"Bolt dall'aeroporto", ll:"hotel"},
+    {id:"castello", t:"10:15–11:15", n:"Castello Reale", d:"Interni: sale reali e Sala del Trono · aperto 10:00–17:00", m:"Bolt verso il centro alle 09:40 · scendete a Plac Zamkowy", ll:"castello"},
+    {id:"zamkowy", t:"11:15–11:30", n:"Plac Zamkowy e Colonna di Sigismondo", d:"Foto con il Castello e l'albero di Natale", m:WALK, ll:"zamkowy"},
+    {id:"cattedrale", t:"11:30–11:45", n:"Cattedrale di San Giovanni", d:"Chiesa gotica nel centro storico", m:WALK, ll:"cattedrale"},
+    {id:"campana", t:"11:45–12:00", n:"Campana dei Desideri – Kanonia", d:"Girale intorno 3 volte, esprimi un desiderio", m:WALK, ll:"campana"},
+    {id:"rynek", t:"12:00–12:30", n:"Rynek Starego Miasta", d:"Piazza medievale, case colorate e Sirena di Varsavia", m:WALK, ll:"rynek"},
+    {id:"gosciniec", menu:"https://gosciniec.waw.pl/assets/menu/karta-menu.pdf?v=5c7117636579|pdf", t:"12:30–13:30", n:"Gościniec Polskie Pierogi – Podwale 19", d:"Pranzo: pierogi, żurek e piatti tradizionali", m:WALK, ll:"gosciniec"},
+    {sec:"Pomeriggio — passeggiata storica"},
+    {id:"krasinskich", t:"13:30–13:50", n:"Plac Krasińskich e Monumento all'Insurrezione", d:"Monumento alla rivolta di Varsavia del 1944", m:WALK, ll:"krasinskich"},
+    {id:"barbakan", t:"13:50–14:15", n:"Barbacane e mura medievali", d:"Porta fortificata e resti delle mura", m:WALK, ll:"barbakan"},
+    {id:"freta", t:"14:15–14:45", n:"Via Freta e Rynek Nowego Miasta", d:"Passeggiata nella Città Nuova", m:WALK, ll:"nowemiasto"},
+    {id:"vistola", t:"14:45–15:40", n:"Lungofiume della Vistola", d:"Passeggiata panoramica e foto sul fiume", m:WALK, ll:"bulwary"},
+    {sec:"Sera — luminarie e mercatini"},
+    {id:"fontanne", t:"16:00–16:15", n:"Multimedia Fountain Park", d:"Spettacolo di luci e musica · anche 17:00, 18:00, 19:00, 20:00", m:WALK, ll:"fontanny"},
+    {id:"krakowskie", t:"16:35–17:05", n:"Krakowskie Przedmieście", d:"Strada Reale e decorazioni natalizie", m:WALK, ll:"krakowskie"},
+    {id:"nowyswiat", t:"17:05–17:30", n:"Nowy Świat", d:"Via elegante, negozi, caffè e luminarie", m:WALK, ll:"nowyswiat"},
+    {id:"trzechkrzyzy", t:"17:30–17:45", n:"Plac Trzech Krzyży", d:"Piazza delle Tre Croci e chiesa di Sant'Alessandro", m:WALK, ll:"trzechkrzyzy"},
+    {id:"mercatino", t:"17:45–18:35", n:"Mercatino di Natale – Plac Defilad", d:"Bancarelle e bevande calde · aperto 11:00–22:00", m:WALK, ll:"defilad"},
+    {id:"swietokrzyski", t:"18:35–18:50", n:"Park Świętokrzyski", d:"Giardino di installazioni luminose, vicino al mercatino", m:WALK, ll:"swietokrzyski"},
+    {id:"loulou", menu:"https://loulouwwa.choiceqr.com/menu|web", t:"19:30", n:"Cena LOU LOU, Kolejowa 43A", d:"Cena sponsorizzata · dite il vostro nome all'arrivo", m:"Bolt verso il ristorante, 18:50–19:20", ll:"loulou"},
+    {note:true, t:"21:30 circa", n:"Rientro in hotel in Bolt"}
+   ],
+   footer:"Meteo: freddo, possibili nevicate, temperature intorno o sotto lo zero. Cappotto caldo, guanti, sciarpa e scarpe impermeabili con suola antiscivolo."
+ },
+ { id:"sab", date:"2026-12-12", short:"Sab 12", label:"Sabato 12 dicembre", color:"#2563EB", banner:"../img/giorno-2.jpg",
+   bannerAlt:"Lo skyline di Varsavia con il Palazzo della Cultura al tramonto",
+   title:"Politecnico, architettura e skyline", intro:"Mattina al Politecnico e a Hala Koszyki, pranzo da MUR MUR, terrazza Highline.",
+   items:[
+    {sec:"Mattina — Politecnico e centro moderno"},
+    {note:true, t:"08:00–08:40", n:"Colazione in hotel"},
+    {id:"politecnico", t:"09:00–09:40", n:"Politecnico di Varsavia", d:"Facciata monumentale e foto · gli interni vanno verificati sul posto", m:"Bolt verso il Politecnico, 08:40–09:00", ll:"politechnika"},
+    {id:"koszyki", t:"09:45–10:15", n:"Hala Koszyki", d:"Mercato coperto, giro e foto degli interni", m:WALK, ll:"koszyki"},
+    {id:"brokla", t:"10:30–10:50", n:"Kazimierza Brokla", d:"Spot fotografico con il Palazzo della Cultura sullo sfondo", m:"Bolt verso il Palazzo della Cultura, 10:15–10:30", ll:"brokla"},
+    {id:"pkin", t:"10:50–11:05", n:"Palazzo della Cultura e della Scienza", d:"Foto esterne e della piazza", m:WALK, ll:"pkin"},
+    {id:"zlote", t:"11:05–11:20", n:"Złote Tarasy", d:"Centro commerciale, copertura in vetro ondulata", m:WALK, ll:"zlote"},
+    {id:"zabka", t:"11:20–12:00", n:"Żabka e tempo libero", d:"Snack polacchi: kabanosy, Prince Polo, Tymbark, pączek", m:WALK},
+    {id:"chmielna", t:"12:00–12:50", n:"Passeggiata su Chmielna", d:"Negozi e foto, verso il ristorante", m:WALK, q:"Chmielna, Warszawa"},
+    {sec:"Pranzo e terrazza — l'ora che conta"},
+    {id:"murmur", menu:"https://murmur.choiceqr.com/menu|web", t:"13:00–14:00", n:"Pranzo MUR MUR, Chmielna 108", d:"Pranzo sponsorizzato · tavolo vicino alla finestra, se possibile", m:WALK, ll:"murmur", pending:true,
+     pendingNote:"Orario richiesto al ristorante, in attesa di conferma. Alle 12:20 era ancora colazione: il menù leggero parte dalle 12:00, quello principale dalle 13:15.",
+     flag:"Uscite entro le 14:10 per arrivare puntuali a Highline Warsaw alle 14:15 (biglietti già comprati): sono 3 minuti a piedi, circa 180 metri."},
+    {id:"highline", t:"14:15–15:30", n:"Highline Warsaw, Chmielna 69", d:"Terrazza al 53° piano, vista a 360° · biglietti già comprati", m:"A piedi · uscita da MUR MUR alle 14:10, 3 minuti (180 m)", ll:"highline"},
+    {sec:"Pomeriggio e sera — quartiere Wola"},
+    {id:"browary", t:"15:45–16:15", n:"Browary Warszawskie", d:"Ex birrificio: locali e architettura industriale", m:WALK, ll:"browary"},
+    {id:"norblin", t:"16:30–19:45", n:"Fabryka Norblina", d:"Ex fabbrica: negozi, locali e aree gastronomiche", m:WALK, ll:"norblin"},
+    {id:"amar", menu:"https://qrco.de/bgDZeO|pdf", t:"20:30", n:"Cena Amar Beirut, Żelazna 51/53", d:"Cena sponsorizzata · nello stesso complesso di Norblina", m:WALK, ll:"amar"},
+    {note:true, t:"22:30 circa", n:"Bolt per rientrare in hotel"}
+   ],
+   warn:"MUR MUR e Highline distano solo 180 m, 3 minuti a piedi: non serve Bolt tra pranzo e terrazza. Uscite da MUR MUR entro le 14:10: i biglietti Highline sono per le 14:15 e bisogna essere puntuali. Il tramonto è intorno alle 15:22, quindi alle 14:15 c'è ancora luce."
+ },
+ { id:"dom", date:"2026-12-13", short:"Dom 13", label:"Domenica 13 dicembre", color:"#C2410C", banner:"../img/giorno-3.jpg",
+   bannerAlt:"Il Palazzo sull'Isola nel parco Łazienki",
+   title:"Parco reale, cucina polacca e rientro", intro:"Łazienki al mattino, due esperienze polacche a pranzo, volo nel pomeriggio.",
+   items:[
+    {sec:"Mattina — Łazienki Królewskie"},
+    {note:true, t:"08:00–08:45", n:"Colazione in hotel"},
+    {note:true, t:"08:45–09:00", n:"Check-out · portate gli zaini con voi, se possibile"},
+    {id:"lazienki", t:"09:20–10:00", n:"Łazienki Królewskie", d:"Laghetti, ponticelli, giardini, statue e scoiattoli", m:"Bolt verso il parco, 09:00–09:20", ll:"lazienki"},
+    {id:"palac", t:"10:00–11:00", n:"Pałac na Wyspie – Palazzo sull'Isola", d:"Palazzo neoclassico sul lago · aperto 10:00–16:00", m:WALK, ll:"palac"},
+    {note:true, t:"11:00–11:30", n:"Ultima passeggiata nel parco · uscita verso Bar Bambino"},
+    {sec:"Pranzo — due esperienze polacche"},
+    {id:"bambino", menu:"https://barbambino.pl/|web", t:"11:45–12:20", n:"Bar Bambino – Hoża 19", d:"Bar mleczny: zuppa, piatto tipico o pierogi · 09:00–18:00", m:"Bolt verso Bar Bambino, 11:30–11:45", ll:"bambino"},
+    {id:"zapiecek", menu:true, t:"12:35–13:20", n:"Zapiecek – Aleje Jerozolimskie 28", d:"Pierogi ruskie, di carne o fritti · condividete una porzione", m:WALK, ll:"zapiecek"},
+    {sec:"Rientro"},
+    {note:true, t:"13:20–13:45", n:"Passeggiata e recupero zaini, se lasciati in deposito"},
+    {id:"waw2", t:"14:15–14:30", n:"Arrivo all'aeroporto Chopin (WAW)", d:"Margine per check-in e controlli · volo Wizz Air W61339 per Bari alle 17:30, arrivo 19:35", m:"Bolt verso l'aeroporto Chopin, 13:45–14:15", ll:"waw"}
+   ]
+ }
+];
+/* Racconti delle tappe: fatti presi dalla fonte indicata in src */
+const GUIDES = {"politecnico": {"src": "https://pl.wikipedia.org/wiki/Gmach_G%C5%82%C3%B3wny_Politechniki_Warszawskiej", "srcl": "Wikipedia, in polacco", "brief": "L'edificio principale del Politecnico, costruito tra il 1899 e il 1901 su progetto di Stefan Szyller. Dentro c'è la Duża Aula, con il tetto di vetro.", "story": ["Immagina questa piazza alberata nel 1896. Qui si tiene una mostra sull'igiene, e nessuno sa ancora che tre anni dopo, nel luglio del 1899, cominceranno i lavori per uno degli edifici più solenni di Varsavia. Lo firma l'architetto Stefan Szyller, e il committente ha un nome lunghissimo: l'Istituto Politecnico di Varsavia dello zar Nicola Secondo.", "Il cantiere dura due anni. Se alzi gli occhi sulla facciata trovi ancora le date, 1899 e 1901, e un gruppo di sculture che si chiama Apoteosi del Sapere. Prima della guerra raffigurava il Genio della Conoscenza insieme alla Fisica, alla Chimica e a un ragazzo. Con la ricostruzione, nel 1965, la Chimica ha lasciato il posto a un'allegoria dell'Architettura. E lo stile? Pesca a piene mani dal Rinascimento e dal Barocco italiani. Un pezzetto d'Italia, insomma, nel cuore di Varsavia.", "Ma la vita di questo palazzo è tutt'altro che tranquilla. Nel 1915 le autorità tedesche ci sistemano un ospedale militare, tanto che l'inaugurazione del Politecnico, il 15 novembre di quell'anno, si fa in un altro edificio. Nel settembre del 1939, dopo la resa della città, lo occupa la Wehrmacht, che porta via archivi e strumenti per l'insegnamento. E durante la guerra gli interni bruciano, mentre le strutture d'acciaio del tetto vengono colpite dall'artiglieria.", "Eppure, tra il 1945 e il 1948, il Politecnico rinasce. E proprio qui, nel dicembre del 1948, nella Duża Aula, si tiene il congresso che unisce due partiti e dà vita al Partito Operaio Unificato Polacco, quello che guiderà il paese negli anni del comunismo.", "Se riesci a entrare, la Duża Aula è il cuore di tutto: un grande spazio coperto da un tetto di vetro e circondato da gallerie su più piani. La scalinata si ispira a quella del castello di Baranów Sandomierski. Qui si inaugurano gli anni accademici e si organizzano conferenze, balli e mostre. E nel 2005 è stato inaugurato un monumento a Maria Skłodowska-Curie, che nel 1926 aveva ricevuto proprio da questo Politecnico la laurea ad honorem.", "Un'ultima curiosità, per chi ama il cinema: queste sale compaiono in diversi film polacchi, tra cui L'uomo di marmo."], "info": ["Indirizzo: plac Politechniki 1.", "Nell'edificio ci sono la Biblioteca principale del Politecnico e alcune facoltà."]}, "koszyki": {"src": "https://pl.wikipedia.org/wiki/Hala_Koszyki_w_Warszawie", "srcl": "Wikipedia, in polacco", "brief": "Mercato coperto in stile Liberty del 1906–1909, distrutto in guerra e riaperto nel 2016 con ristoranti e bar.", "story": ["All'inizio del Novecento Varsavia cresce in fretta e ha bisogno di mercati moderni. Così il comune compra due terreni qui, in via Koszykowa, e affida il progetto all'architetto Juliusz Dzierżanowski. I lavori vanno dal 1906 al 1909, e il risultato è una grande sala lunga settantasette metri e larga ventisette, con due ali d'ingresso, in pieno stile Liberty: quello che i polacchi chiamano secesja.", "Il 2 marzo 1909 il mercato apre. Dentro c'è un piccolo mondo: grandi negozi sul davanti, ventiquattro botteghe più piccole, sessanta banchi della carne con i piani di marmo, dodici banchi del pesce con le vasche, e centoquarantaquattro bancarelle. Sotto, cantine e celle frigorifere. Curiosità: tutti i posti vengono affittati solo dopo la Prima guerra mondiale.", "Alza lo sguardo sopra gli ingressi delle ali laterali. C'è una testa di bue, scolpita da Zygmunt Otto: è uno dei pochi ritratti di animali nell'architettura di Varsavia. E regge uno stemma con la Syrenka, la sirena simbolo della città.", "Poi arriva la guerra. Nel settembre del 1939 la sala viene usata per la macellazione dei cavalli. Nel maggio del 1943 è gravemente danneggiata dai bombardamenti sovietici, e durante l'Insurrezione di Varsavia brucia e viene quasi del tutto distrutta. Dopo la guerra la gestisce la cooperativa Społem, e dal 1963 si chiama Casa Commerciale Cooperativa Koszyki.", "Nel 2009 il proprietario di allora la abbatte quasi tutta, salvando solo le due ali laterali e il muro con l'ingresso principale. Sembra la fine. E invece, nell'ottobre del 2016, Koszyki riapre. Una parte della struttura d'acciaio originale viene restaurata e ridipinta nel suo verde di un tempo, negli ingressi tornano le piastrelle di ceramica originali, e vengono restaurate anche le vecchie insegne dei negozi sopravvissute. Una è perfino in cirillico.", "Oggi è un posto pieno di ristoranti e bar, con un supermercato e spazi per mostre d'arte. Mentre giri, cerca il verde della struttura e quella vecchia insegna in cirillico: sono i pezzi di storia che ce l'hanno fatta."], "info": ["Indirizzo: ul. Koszykowa 61/63."]}, "pkin": {"src": "https://it.wikipedia.org/wiki/Palazzo_della_Cultura_e_della_Scienza", "srcl": "Wikipedia", "brief": "Il grattacielo più famoso di Varsavia: 237 metri, regalo dell'Unione Sovietica, inaugurato nel 1955.", "story": ["Eccolo, il gigante. Il Palazzo della Cultura e della Scienza è alto duecentotrentasette metri, ha quarantadue piani, e per decenni è stato tra gli edifici più alti d'Europa. Ma più della sua altezza conta la sua storia, perché questo palazzo è un regalo. Un regalo dell'Unione Sovietica alla Polonia, voluto da Stalin per la città di Varsavia.", "Lo progetta l'architetto Lev Rudnev, che lo pensa come una replica dell'edificio principale dell'Università Lomonosov di Mosca, disegnato anche quello da lui. Lo stile è il realismo socialista: monumentale, solenne, pieno di simboli. Guarda le sculture vicino all'ingresso: c'è un operaio, uno dei temi preferiti di quell'arte.", "Il cantiere parte il 2 maggio 1952 e il palazzo viene inaugurato il 22 luglio 1955. Lo costruiscono circa tremilacinquecento operai, in gran parte arrivati dall'Unione Sovietica, e sedici di loro muoiono durante i lavori. Nel marzo del 1953, due giorni dopo la morte di Stalin, si decide anche il nome: Palazzo della Cultura e della Scienza Iosif Stalin.", "C'è un dettaglio che fa venire i brividi: quest'area, tra il 1940 e il 1942, si trovava dentro il ghetto.", "Dentro c'è di tutto: uffici, un centro fieristico, cinema, teatri, musei e sale congressi. E i primi piani hanno stanze piuttosto strette, perché i muri portanti sono spessissimi.", "Dopo la caduta del comunismo, nel 1989, a Varsavia ci si chiede: lo abbattiamo? Il consiglio comunale decide di salvarlo, e dal febbraio 2007 è un bene tutelato. Ma la discussione non si è mai spenta del tutto: la demolizione è stata riproposta nel 2009 e poi ancora nel 2018.", "Per oltre sessant'anni è rimasto l'edificio più alto della Polonia. Lo ha superato solo nel 2022 la Varso Tower, quella dove salirete oggi pomeriggio, sulla terrazza di Highline. Da lassù lo vedrete dall'alto, questo vecchio gigante."], "info": ["Indirizzo: plac Defilad 1."]}, "zlote": {"src": "https://en.wikipedia.org/wiki/Z%C5%82ote_Tarasy", "srcl": "Wikipedia, in inglese", "brief": "Centro commerciale aperto nel 2007, famoso per il tetto ondulato di vetro e acciaio.", "story": ["Złote Tarasy vuol dire Terrazze d'Oro. E si trova proprio in via Złota, la via d'Oro, al numero cinquantanove, accanto alla stazione Warszawa Centralna e al Palazzo della Cultura.", "Il cantiere comincia nell'ottobre del 2002 e il centro apre il 7 febbraio 2007. Il progetto principale è dello studio californiano Jerde Partnership. Ma la vera star è il tetto: una grande copertura ondulata di vetro e acciaio, fatta a griglia, progettata e costruita da Waagner-Biro, che nel 2007 ha vinto un premio europeo per le strutture in acciaio. Gli architetti chiamano questo stile blobitecture: forme morbide, che sembrano quasi colare.", "Qualche numero: l'investimento è stato di un miliardo e mezzo di złoty. Il centro commerciale si sviluppa su cinque piani, con circa duecento negozi, una trentina tra ristoranti, caffè e bar, e un cinema. Nel 2007, qui, ha aperto il primo Hard Rock Cafe della Polonia.", "E quel grattacielo lì accanto? È lo Skylight, centocinque metri, e dal 2009 ospita l'ambasciata degli Emirati Arabi Uniti. Prima di uscire, alza la testa e guarda il tetto da sotto: è il motivo per cui questo posto è famoso."], "info": ["Indirizzo: ul. Złota 59."]}, "zabka": {"src": "https://en.wikipedia.org/wiki/%C5%BBabka", "srcl": "Wikipedia, in inglese", "brief": "La catena di minimarket più diffusa in Polonia. Il nome significa “ranocchietta”.", "story": ["L'avrete già notata, la piccola rana verde: la si trova praticamente a ogni angolo. Żabka vuol dire proprio ranocchietta, ed è una catena di negozi di prossimità con circa tredicimila punti vendita in tutta la Polonia, e più di tre milioni di clienti al giorno.", "Tutto comincia nel 1998, quando Mariusz Świtalski apre i primi sette negozi a Poznań e Swarzędz. Nel 2005 sono già millesettecento. Dal 2018, quando in Polonia arriva il divieto di commercio la domenica, Żabka punta sulle casse automatiche e sui negozi senza personale: gli Żabka Nano, aperti ventiquattro ore su ventiquattro, che funzionano con telecamere e intelligenza artificiale.", "C'è anche una storia che scalda il cuore. Nel 2021 l'atleta olimpica Maria Andrejczyk mette all'asta la sua medaglia d'argento di Tokyo, per pagare le cure a un bimbo di otto mesi. L'asta la vince Żabka, che poi le restituisce la medaglia.", "Dentro trovate lo Żabka Cafe, con snack caldi e caffè. E dal programma, la lista degli assaggi: kabanosy, Prince Polo, Tymbark e pączek. Buona merenda!"], "info": []}, "chmielna": {"src": "https://pl.wikipedia.org/wiki/Ulica_Chmielna_w_Warszawie", "srcl": "Wikipedia, in polacco", "brief": "La via pedonale dello shopping. Si chiama così dal 1770: chmielnik vuol dire campo di luppolo.", "story": ["Chmielna ha un nome che profuma di birra. Viene dalle terre di Chmielnik, e chmielnik, in polacco, è il campo dove si coltiva il luppolo. Il nome diventa ufficiale nel 1770, lo stesso anno in cui il geometra Maciej Deutsch raddrizza la strada.", "Oggi è lunga milleduecentocinquanta metri ed è divisa in due tratti che non si toccano. Quello centrale, da Nowy Świat fino al passaggio Wiecha, è un'isola pedonale: negozi, vetrine e gente a passeggio.", "Ma questa via ne ha viste tante. Tra il 1776 e il 1782 c'era un circo di legno che poteva ospitare tremila spettatori. Nel 1877 Władysław Reiner ci apre un ristorante estivo, con tanto di teatro. E nel 1911, al numero sessantasei, nasce Syrena Record, la prima casa discografica polacca: fino al 1939 pubblicherà quattordicimila titoli.", "Poi arriva la guerra. Nel 1944, dopo la caduta dell'Insurrezione, i tedeschi incendiano la via. Nel 1950 il tratto orientale cambia nome, e torna a chiamarsi Chmielna solo nel 1990. E nel 1952, con il cantiere del Palazzo della Cultura, gli edifici bruciati vengono sgomberati e la via viene tagliata in due. Ecco perché oggi ha due tronconi.", "Nel tratto occidentale, al numero sessantanove, svetta la Varso Tower. È lì che, dopo pranzo, vi aspetta Highline."], "info": []}, "highline": {"src": "https://en.wikipedia.org/wiki/Varso", "srcl": "Wikipedia, in inglese", "brief": "La terrazza al 53° piano della Varso Tower, l'edificio più alto dell'Unione Europea.", "story": ["State per salire sull'edificio più alto dell'Unione Europea. La Varso Tower è alta trecentodieci metri, guglia compresa, e dal 2021 ha superato la Commerzbank Tower di Francoforte. Il nome, Varso, richiama Varsovia, il nome latino di Varsavia.", "La torre è firmata dallo studio Foster + Partners. All'inizio doveva essere alta solo centotrenta metri, poi il progetto è cresciuto. I lavori partono nel dicembre 2016, l'ultimo pezzo della guglia viene sollevato il 20 febbraio 2021, e l'edificio è completato nel settembre 2022.", "Durante gli scavi, nell'ottobre 2017, a dieci metri di profondità salta fuori un masso erratico da sessanta tonnellate, portato lì dai ghiacciai. Un ricordo dell'era glaciale, nascosto sotto il centro di Varsavia.", "E ora la terrazza. Highline Warsaw ha aperto il 9 settembre 2025, al cinquantatreesimo piano, a duecentotrenta metri d'altezza. È la terrazza aperta al pubblico più alta dell'Unione Europea, con una vista a trecentosessanta gradi sulla città.", "Una curiosità da brividi: il 31 maggio 2026 l'atleta estone Jaan Roose ha camminato su una fune tesa dal Palazzo della Cultura fino alla terrazza del quarantatreesimo piano di questa torre, a centottanta metri d'altezza. Cinquecento metri, in mezz'ora. Quando sarete lassù, cercate il Palazzo della Cultura e immaginate quella fune sospesa nel vuoto.", "E un consiglio per la foto: oggi il tramonto è intorno alle 15 e 22. Se il cielo è limpido, sarete lassù proprio mentre la luce cambia."], "info": ["Indirizzo: ul. Chmielna 69.", "Biglietti già comprati per le 14:15: bisogna essere puntuali."]}, "browary": {"src": "https://pl.wikipedia.org/wiki/Browary_Warszawskie", "srcl": "Wikipedia, in polacco", "brief": "Qui per oltre un secolo si è fatta la birra. Oggi è un quartiere con uffici, case e ristoranti.", "story": ["Tutto comincia nel 1846, quando tre ex lavoratori di un birrificio di Varsavia, Haberbusch, Schiele e Klawe, ne rilevano la licenza. Producono birra di tipo bavarese, poi di tipo inglese, e anche porter. E il nome Haberbusch i Schiele diventa, per generazioni, sinonimo di birra a Varsavia.", "Una storia incredibile viene dal 1945. Nelle cantine del birrificio, danneggiato dalla guerra, ci sono ancora diverse migliaia di ettolitri di birra, e tra marzo e aprile vengono venduti. Nel 1946 il birrificio è nazionalizzato, poi ricostruito, e la produzione riparte nel luglio del 1954. Tra le birre di casa ci sono la Specjal, la Królewskie e la Porter.", "E poi c'è un primato curioso. Il 19 luglio 1972, da qui escono le prime bottiglie di Coca-Cola prodotte su licenza in Polonia. Il primo giorno, in un'ora sola, se ne vendono duecentoquaranta casse da ventiquattro bottiglie, nei negozi Supersam e Sezam.", "Nel 2004 la produzione si sposta a Warka e il birrificio di Varsavia chiude. Gli edifici diventano magazzini, poi vengono demoliti, e nel 2007 l'area è quasi vuota. Restano in piedi solo la sala di cottura, la stazione di trattamento dell'acqua, il laboratorio e un sistema di corridoi sotterranei.", "Nel 2014 l'area viene acquistata e nasce il complesso Browary Warszawskie: uffici, case, ristoranti e servizi. Mentre passeggiate, cercate gli edifici storici rimasti: sono tutto ciò che resta del vecchio birrificio."], "info": []}, "norblin": {"src": "https://pl.wikipedia.org/wiki/Norblin,_Bracia_Buch_i_T._Werner", "srcl": "Wikipedia, in polacco", "brief": "Una fabbrica di metalli nata nel 1820, oggi recuperata con negozi, locali e spazi gastronomici.", "story": ["La storia di questo posto comincia nel 1820, quando Aleksander Norblin, figlio di Jan Piotr Norblin, fonda con un socio una fonderia di ottone. Fanno candelabri, vasi e pentole, e cambiano più volte indirizzo per Varsavia. Nel 1841 vincono perfino una medaglia d'oro a un'esposizione a San Pietroburgo.", "Nel 1865 entrano in scena Ludwik Norblin, sua sorella Albertyna e il marito di lei, Teodor Werner, che comprano la fabbrica dal padre. Nel 1882 Ludwik acquista anche il laboratorio di argentatura dei fratelli Buch, proprio qui in via Żelazna, e nel 1886 tutta la fabbrica si trasferisce in questa via. Nel 1893 nasce la società con il nome che si legge ancora oggi: Norblin, Bracia Buch i T. Werner. Bracia Buch vuol dire fratelli Buch.", "La fabbrica cresce in fretta: nel 1914 ha seicento dipendenti. Dal 1896 i suoi oggetti argentati possono portare l'aquila bicipite imperiale. E tra le due guerre diventa una delle più grandi aziende metallurgiche polacche.", "La guerra la colpisce due volte, nel settembre del 1939 e poi nel 1944, dopo l'Insurrezione. Nel 1946 la produzione riparte, nel 1948 la fabbrica viene nazionalizzata, e più tardi la produzione si sposta in un nuovo stabilimento a Młociny. Nel 1982, qui, aprono il Museo dell'Industria e il Museo della Stampa.", "Poi, dopo anni di abbandono, la rinascita. Tra il 2017 e il settembre 2021 l'area viene recuperata: si restaurano dieci edifici storici della fabbrica e si conservano i binari e una pressa idraulica dei primi del Novecento. Mentre camminate, guardate per terra e intorno a voi: quei binari e quei macchinari sono lì apposta, per ricordare cos'era questo posto.", "Ultima curiosità, per chi ama il rock: nel maggio 2010, dentro la fabbrica, la band Sabaton ha girato alcune scene del video Uprising."], "info": ["Indirizzo: ul. Żelazna 51/53."]}, "lazienki": {"src": "https://it.wikipedia.org/wiki/Parco_%C5%81azienki", "srcl": "Wikipedia", "brief": "Il parco reale di 76 ettari, con laghetti, palazzi e statue, legato a re Stanislao Augusto.", "story": ["Buongiorno da Łazienki. Questo parco di settantasei ettari è uno dei luoghi più amati di Varsavia, e il suo nome ha un'origine semplicissima: Łazienki vuol dire i bagni. Nel Seicento l'architetto Tylman van Gameren progetta qui un parco per i bagni per il principe Stanisław Herakliusz Lubomirski, e il nome resta, preso da un padiglione per i bagni lì vicino.", "Ma la storia è ancora più antica. A metà del Cinquecento queste terre appartengono alla regina Bona Sforza, italiana, che qui ha una casa di legno e un giardino all'italiana. E nel 1578, nella casa di legno della regina Anna Jagellona, va in scena il primo dramma polacco della storia: Il rinvio dei messi greci, di Jan Kochanowski.", "Il vero protagonista, però, è un re: Stanislao Augusto Poniatowski. Nel 1764 acquista la tenuta e trasforma i giardini, chiamando architetti come Domenico Merlini e pittori come Marcello Bacciarelli. Nascono la Casa Bianca, a forma esagonale, dove secondo la leggenda viveva la sua amante, Elżbieta Grabowska, e il Palazzo sull'Isola, dove il re ospita le famose Cene del giovedì, con scienziati, scrittori e poeti. Nel 1788 inaugura qui il monumento a re Jan Terzo Sobieski, con fuochi d'artificio e grandi festeggiamenti.", "Poi arrivano i giorni bui. Nel 1939 il parco viene chiuso ai polacchi. A fine dicembre del 1944, prima di andarsene, i tedeschi cospargono il palazzo di benzina e gli danno fuoco, e scavano nei muri circa mille fori per riempirli di dinamite. Ma non riescono a farlo saltare. La ricostruzione durerà quasi vent'anni.", "Se passate davanti al monumento a Chopin, fermatevi un momento. Lo progetta Wacław Szymanowski nel 1907, ma tra polemiche e guerra arriva nel parco solo nel 1926. Nel 1940 viene distrutto, e nel 1958 viene ricostruito.", "E ora, occhi aperti: nel parco vivono pavoni e scoiattoli. Camminate piano tra gli alberi, vicino ai laghetti e ai ponticelli: è il momento perfetto per incontrarli."], "info": []}, "palac": {"src": "https://en.wikipedia.org/wiki/Palace_on_the_Isle", "srcl": "Wikipedia, in inglese", "brief": "Il palazzo neoclassico su un'isola artificiale, residenza estiva di re Stanislao Augusto Poniatowski.", "story": ["Eccolo, il Palazzo sull'Isola, che i polacchi chiamano anche Palazzo sull'Acqua. Sorge su un'isola artificiale, collegata al parco da due ponti con colonne ioniche. Ma all'inizio non era un palazzo: era un padiglione per i bagni, in stile barocco, costruito tra il 1683 e il 1689 per Stanisław Herakliusz Lubomirski, su progetto di Tylman van Gameren. Al centro c'era una grotta con una sorgente, legata al mito di Ippocrene, la fonte dell'ispirazione poetica.", "Nel 1764 arriva re Stanislao Augusto Poniatowski, che decide di farne la sua residenza estiva. Si ispira alle ville italiane, come Villa Borghese e Villa Medici, e tra gli anni Settanta e Novanta del Settecento il vecchio padiglione diventa un palazzo neoclassico, grazie agli architetti Domenico Merlini e Johann Christian Kamsetzer.", "Entrando, cercate la Sala da pranzo: qui si tenevano le Cene del giovedì, gli incontri del re con scrittori e intellettuali dell'Illuminismo polacco. Poi la Sala da ballo, terminata nel 1793. E la Rotonda, con le figure dei re polacchi e i marmi gialli e bianchi: i lavori lì continuano fino al 1795, l'anno in cui il re abdica.", "C'era anche una sala dedicata a Salomone, con sei dipinti di Marcello Bacciarelli sulla storia del re biblico. E in quei quadri, Salomone aveva il volto di Stanislao Augusto in persona. Purtroppo sono andati distrutti nel 1944.", "Dopo il re, la storia scorre veloce. Nel 1817 la tenuta viene venduta allo zar Alessandro Primo. Durante la Prima guerra mondiale i russi, ritirandosi, portano via gran parte degli arredi, e alcuni tornano solo dopo il 1921. Nel 1944 i tedeschi incendiano il palazzo e scavano centinaia di fori per farlo esplodere. Ma l'esplosione non avverrà mai.", "Il palazzo viene ricostruito sotto la guida dell'architetto Jan Dąbrowski: le prime sale riaprono il 16 maggio 1960, e il restauro principale si conclude nel 1965. Dal 1994 è Monumento Storico della Polonia. Prima di andare via, fermatevi su uno dei ponti e guardate le statue di figure mitologiche sulla balaustra."], "info": ["Orario dal programma: 10:00–16:00."]}, "bambino": {"src": "https://it.wikipedia.org/wiki/Bar_mleczny", "srcl": "Wikipedia", "brief": "Un bar mleczny, la mensa economica polacca: il primo nasce a Varsavia nel 1896.", "story": ["State per entrare in un pezzo di storia polacca: un bar mleczny, cioè un bar del latte. È una mensa economica e self-service, con piatti tradizionali, nata per servire soprattutto cibi a base di latte e senza carne.", "Il primo nasce proprio qui a Varsavia, nel 1896. Si chiama Mleczarnia Nadświdrzańska e lo fonda Stanisław Dłużewski. Dopo la Prima guerra mondiale questi bar si diffondono in tutto il paese, e diventano ancora più importanti negli anni della Grande Depressione e durante la Seconda guerra mondiale.", "Con il comunismo, quasi tutti i ristoranti vengono nazionalizzati o chiusi. Il bar mleczny diventa il posto dove mangiano i lavoratori che non hanno una mensa in azienda: piatti a base di latticini e verdure, a prezzi bassissimi.", "Dopo le riforme di mercato molti chiudono, e quelli che resistono devono alzare i prezzi. Ma dall'inizio degli anni Duemiladieci tornano di moda, anche per un po' di nostalgia. Oggi sono privati, ma in parte ancora sostenuti dallo Stato.", "Cosa si mangia in un bar mleczny? Tra i piatti tipici ci sono la zuppa di latte, i pierogi leniwe, cioè pigri, fatti con formaggio fresco, farina e uova e conditi con burro fuso, zucchero o cannella, e il kompot, una bevanda di frutta. Il programma dice: una zuppa, un piatto tipico o dei pierogi. Smacznego, buon appetito!"], "info": ["Indirizzo: ul. Hoża 19.", "Orario dal programma: 09:00–18:00."]}, "zapiecek": {"src": "https://it.wikipedia.org/wiki/Pierogi", "srcl": "Wikipedia", "brief": "Ultimo pranzo a base di pierogi, la pasta ripiena simbolo della cucina polacca.", "story": ["Ultima tappa golosa del viaggio: i pierogi. Sono una pasta ripiena tipica della cucina polacca, simile ai nostri ravioli, fatta con farina, uova e acqua. Piatti molto simili si trovano anche in Slovacchia, in Ucraina e in altri paesi vicini, ognuno con il suo nome.", "Da dove vengono? Non si sa con certezza. C'è chi dice che arrivarono dalla Cina con le spedizioni di Marco Polo, e chi racconta che li portò da Kiev san Giacinto di Polonia. Di sicuro, già nel Duecento erano serviti ogni giorno alle corti polacche, mentre il popolo ne mangiava una versione più povera.", "Di solito si cuociono bolliti o fritti. Quelli salati si servono tradizionalmente con pancetta affumicata, lardo o cipolla fritta in padella. Quelli dolci sono ripieni di frutta.", "Il programma suggerisce i ruskie: patate e twaróg, un formaggio fresco. Attenzione al nome: ruskie non vuol dire russi, come pensano spesso gli stranieri, ma si riferisce alla Rutenia. Poi ci sono quelli di carne, e quelli con crauti e funghi.", "E siccome è dicembre, un'ultima cosa: a Natale i pierogi si preparano senza carne e sono uno dei dodici piatti della cena della Vigilia. State mangiando, insomma, qualcosa di molto natalizio."], "info": ["Indirizzo: Aleje Jerozolimskie 28."]}, "waw2": {"src": "https://it.wikipedia.org/wiki/Aeroporto_di_Varsavia-Chopin", "srcl": "Wikipedia", "brief": "L'aeroporto più trafficato della Polonia, dal 2001 intitolato a Fryderyk Chopin.", "story": ["Ultimo atto del viaggio. L'aeroporto di Varsavia Chopin è il più trafficato della Polonia, con circa trecento voli al giorno. Apre nel 1934 e si chiama Okęcie, dal nome del quartiere. E infatti molti varsaviani lo chiamano ancora così. Dal 2001 porta il nome di Fryderyk Chopin.", "Durante la Seconda guerra mondiale viene quasi completamente distrutto, e poi ricostruito. Oggi è la base della compagnia polacca LOT, e una base anche per Wizz Air, quella con cui tornerete a casa.", "Ciao Varsavia. Do widzenia!"], "info": []}};
+const POINTS = [
+ [1,"Aeroporto Chopin (WAW)","waw","Ven 08:15 · Dom 17:30"],[2,"Hotel ibis budget","hotel","Ven 09:15"],
+ [3,"Castello Reale e Plac Zamkowy","castello","Ven 10:15"],[4,"Cattedrale e Campana dei Desideri","cattedrale","Ven 11:30"],
+ [5,"Rynek Starego Miasta","rynek","Ven 12:00"],[6,"Gościniec (Podwale 19)","gosciniec","Ven 12:30"],
+ [7,"Plac Krasińskich","krasinskich","Ven 13:30"],[8,"Barbacane e mura","barbakan","Ven 13:50"],
+ [9,"Rynek Nowego Miasta","nowemiasto","Ven 14:15"],[10,"Lungofiume della Vistola","bulwary","Ven 14:45"],
+ [11,"Parco delle Fontane","fontanny","Ven 16:00"],[12,"Krakowskie Przedmieście","krakowskie","Ven 16:35"],
+ [13,"Nowy Świat","nowyswiat","Ven 17:05"],[14,"Plac Trzech Krzyży","trzechkrzyzy","Ven 17:30"],
+ [15,"Palazzo della Cultura e Plac Defilad","pkin","Ven 17:45 · Sab 10:30"],[16,"LOU LOU eatery","loulou","Ven 19:30"],
+ [17,"Politecnico","politechnika","Sab 09:00"],[18,"Hala Koszyki","koszyki","Sab 09:45"],
+ [19,"Złote Tarasy","zlote","Sab 11:05"],[20,"MUR MUR","murmur","Sab 13:00"],
+ [21,"Highline Warsaw","highline","Sab 14:15"],[22,"Browary Warszawskie","browary","Sab 15:45"],
+ [23,"Fabryka Norblina e Amar Beirut","norblin","Sab 16:30 · 20:30"],[24,"Łazienki, Palazzo sull'Isola","palac","Dom 09:20"],
+ [25,"Bar Bambino","bambino","Dom 11:45"],[26,"Zapiecek","zapiecek","Dom 12:35"]
+];
+/* Percorso di ogni giorno sulla mappa (punti in ordine di visita) */
+const ROUTE = { ven:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], sab:[17,18,15,19,20,21,22,23], dom:[24,25,26,1] };
+const STORIES = [
+ {id:1, ll:"waw", day:"ven", alt:"just landed in", lbl:"Venerdì 11 · arrivo", c:"#b0704f", title:"Appena arrivate, in aeroporto o in aereo.", shot:"finestrino dell'aereo, corridoio dell'aeroporto o valigia in mano — sfondo scuro, sedili o vetri.", tip:"Mettila in basso: lascia libero il centro della foto."},
+ {id:2, ll:"zamkowy", day:"ven", alt:"postcard from WARSAW", lbl:"Venerdì 11 · mattina", c:"#b0704f", title:"Plac Zamkowy e Castello Reale, 10:15–11:30.", shot:"la piazza con l'albero di Natale e la Colonna di Sigismondo, inquadra dal basso con il Castello dietro.", tip:"Luce del giorno: va bene anche su foto chiare, ma meglio con il Castello scuro sullo sfondo."},
+ {id:3, ll:"defilad", day:"ven", alt:"Scritta per le luminarie e il mercatino di Natale", lbl:"Venerdì 11 · sera", c:"#b0704f", title:"Luminarie e mercatino di Natale, 17:45–18:35.", shot:"le bancarelle e le luci di Plac Defilad di sera, con le decorazioni alle spalle.", tip:"Foto di sera: è qui che la scritta bianca si legge meglio."},
+ {id:4, ll:"loulou", day:"ven", alt:"Scritta per la cena da LOU LOU", lbl:"Venerdì 11 · cena", c:"#b0704f", title:"Cena da LOU LOU, Kolejowa 43A, 19:30.", shot:"il tavolo apparecchiato e i piatti, con le luci calde del locale sullo sfondo.", tip:"Non coprire i piatti: metti la scritta in alto, sopra il tavolo."},
+ {id:5, ll:"loulou", day:"ven", alt:"cheers to tonight", lbl:"Venerdì 11 · cena", c:"#b0704f", title:"Brindisi da LOU LOU, dopo cena.", shot:"i bicchieri alzati, con il locale scuro dietro e le luci sfocate.", tip:"Un brindisi, una storia: tieni la scritta bassa, sotto i bicchieri."},
+ {id:6, ll:"politechnika", day:"sab", alt:"Scritta per il Politecnico e Hala Koszyki", lbl:"Sabato 12 · mattina", c:"#5b7186", title:"Politecnico e Hala Koszyki, 09:00–10:15.", shot:"la facciata del Politecnico o gli interni di Hala Koszyki, con le arcate e le luci calde.", tip:"Mattina luminosa: scegli uno sfondo scuro, come la facciata o un angolo in ombra."},
+ {id:7, ll:"brokla", day:"sab", alt:"A postcard from Winter", lbl:"Sabato 12 · mattina", c:"#5b7186", title:"Palazzo della Cultura, 10:30–11:05.", shot:"il Palazzo sullo sfondo da Kazimierza Brokla, con il cielo o la facciata scura dietro la scritta.", tip:"Il francobollo con il Palazzo sta bene in un angolo: non metterlo al centro della foto."},
+ {id:8, ll:"murmur", day:"sab", alt:"a table for two", lbl:"Sabato 12 · pranzo", c:"#5b7186", title:"Pranzo da MUR MUR, Chmielna 108, 13:00 *.", shot:"i piatti appena serviti, tavolo vicino alla finestra, con l'atmosfera del locale.", tip:"Per MUR MUR: foto luminose, non troppo scure, piatti subito dopo che arrivano — come ti hanno chiesto loro."},
+ {id:9, ll:"amar", day:"sab", alt:"Scritta per la cena da Amar Beirut", lbl:"Sabato 12 · cena", c:"#5b7186", title:"Cena da Amar Beirut, Żelazna 51/53, 20:30.", shot:"i piatti libanesi sul tavolo di legno scuro, con le luci calde del locale.", tip:"Il legno scuro è lo sfondo perfetto per questa scritta bianca."},
+ {id:10, ll:"palac", day:"dom", alt:"Winter WONDERLAND", lbl:"Domenica 13 · mattina", c:"#7d5a6e", title:"Łazienki Królewskie con la neve, 09:20–11:00.", shot:"il Palazzo sull'Isola sul lago, con gli alberi e la neve — ma la scritta va sulla parte scura della foto.", tip:"Sulla neve sparisce: mettila sugli alberi scuri o aggiungi un'ombra dietro la scritta su Instagram."}
+];
+
+/* ---------- Utilità ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dest = it => it.ll ? LL[it.ll].join(",") : encodeURIComponent(it.q);
+const mapsUrl = it => `https://www.google.com/maps/search/?api=1&query=${dest(it)}`;
+const dirUrl  = it => `https://www.google.com/maps/dir/?api=1&destination=${dest(it)}&travelmode=walking`;
+const I = {
+ car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="16" r="1"/><circle cx="16.5" cy="16" r="1"/></svg>',
+ walk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="m9 21 2-6 3 3v3M7 12l3-4 4 1 2 3M10 8l1 7"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ checkc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/></svg>',
+ head:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+ clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5 12.4 20a5 5 0 0 1-7.1-7.1l8.6-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.5a1.7 1.7 0 0 1-2.4-2.4l7.9-7.8"/></svg>',
+ mpin:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.4 7-12a7 7 0 0 0-14 0c0 5.6 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>',
+ arrow:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 18-7-4-7 4z" fill="currentColor"/></svg>',
+ fork:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v6M7 3v6M17 3c-2 2-2.5 4.5-2.5 7H17v11"/></svg>',
+ back:'<svg viewBox="0 0 11 18" aria-hidden="true"><path d="M9 2 2 9l7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ chev:'<svg viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ pencil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'
+};
+
+/* Salvataggi: solo nel browser di chi guarda */
+function load(k, def){ try { return JSON.parse(localStorage.getItem(k) || "null") || def; } catch(e){ return def; } }
+function store(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+let done  = load("varsavia-v2-spunte-v2", {});
+let edits = load("varsavia-v2-modifiche", {});
+let posted = load("varsavia-v2-storie", {});
+
+DAYS.forEach(d => d.items.forEach(it => { if (it.id) it.key = d.id + "-" + it.id; }));
+/* Tappe aggiunte a mano: { ven:[{id,t,n,d}], ... } */
+let added = load("varsavia-v2-aggiunte", {});
+function placeCustom(d, it){
+  const st = times(it.t)[0];
+  if (st === undefined) { d.items.push(it); return; }
+  let at = -1;
+  d.items.forEach((x, i) => { if (x.sec) return; const xs = times((edits[x.key] || {}).t ?? x.t)[0]; if (xs !== undefined && xs <= st) at = i; });
+  if (at < 0) { const f = d.items.findIndex(y => !y.sec); d.items.splice(f < 0 ? d.items.length : f, 0, it); }
+  else d.items.splice(at + 1, 0, it);
+}
+function injectCustom(){
+  DAYS.forEach(d => { d.items = d.items.filter(it => !it.custom);
+    (added[d.id] || []).forEach(c => placeCustom(d, { ...c, custom:true, key:d.id + "-" + c.id, q:c.n + ", Warszawa" })); });
+}
+const view = it => { const e = edits[it.key] || {}; return { ...it, t: e.t ?? it.t, n: e.n ?? it.n, d: e.d ?? it.d, pending: e.pending ?? !!it.pending, edited: !!edits[it.key] }; };
+const isStop = it => !!it.id;
+const isGone = it => !!(edits[it.key] && edits[it.key].deleted);
+const stopsOf = d => d.items.filter(it => isStop(it) && !isGone(it));
+const total = () => DAYS.reduce((a,d) => a + stopsOf(d).length, 0);
+const doneCount = d => stopsOf(d).filter(it => done[it.key]).length;
+const murPending = () => view(DAYS[1].items.find(i => i.id === "murmur")).pending;
+
+/* Ora di Varsavia (per provare: ?ora=2026-12-11T12:08) */
+function warsawNow(){
+  const q = new URLSearchParams(location.search).get("ora");
+  if (q && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(q)) return { date:q.slice(0,10), min:+q.slice(11,13)*60 + +q.slice(14,16) };
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Warsaw",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return { date:`${p.year}-${p.month}-${p.day}`, min:(+p.hour%24)*60 + (+p.minute) };
+}
+const times = t => (String(t).match(/\d{1,2}:\d{2}/g) || []).map(s => { const [h,m] = s.split(":"); return +h*60 + +m; });
+const hhmm = m => String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0");
+
+/* ---------- Riepilogo ---------- */
+function hav(a,b){ const R=6371, r=x=>x*Math.PI/180; const dLat=r(b[0]-a[0]), dLon=r(b[1]-a[1]);
+  const h=Math.sin(dLat/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLon/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+function walkKm(){ let km = 0;
+  DAYS.forEach(d => { let prev = null; stopsOf(d).forEach(it => {
+    if (it.ll && prev && it.m && it.m.startsWith("A piedi")) km += hav(LL[prev], LL[it.ll]) * 1.3;
+    if (it.ll) prev = it.ll; }); });
+  return Math.round(km); }
+function renderSummary(){ $("#summary").innerHTML = [[total(),"tappe"],["≈ "+walkKm()+" km","a piedi"],["3 giorni","2 notti"],[6,"pasti"],[2,"musei"]].map(([v,l]) => `<div><b>${v}</b><span>${l}</span></div>`).join(""); }
+
+/* ---------- Tema del giorno (v2) ---------- */
+const TH = {
+  ven:{ bg:"#FFF4F3", soft:"#FFE4E4", grad:"linear-gradient(140deg,#F45D5D 0%,#D9304F 100%)", sh:"rgba(217,48,79,.30)" },
+  sab:{ bg:"#F1F5FF", soft:"#E1EAFF", grad:"linear-gradient(140deg,#3D7BFF 0%,#1F55E0 100%)", sh:"rgba(31,85,224,.30)" },
+  dom:{ bg:"#FFF6EE", soft:"#FFE7D3", grad:"linear-gradient(140deg,#F27A22 0%,#CF4410 100%)", sh:"rgba(207,68,16,.30)" }
+};
+function applyTheme(){
+  const t = TH[DAYS[curDay].id], r = document.documentElement.style;
+  r.setProperty("--bg", t.bg); r.setProperty("--soft", t.soft);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t.bg;
+}
+/* Vetro liquido: la bolla scivola sulla voce scelta e si allunga mentre si muove */
+function moveThumb(th, el, anim){
+  if (!th || !el || !el.offsetWidth) return;
+  if (!anim) th.style.transition = "none";
+  th.style.setProperty("--x", el.offsetLeft + "px"); th.style.width = el.offsetWidth + "px";
+  if (!anim) { void th.offsetWidth; th.style.transition = ""; return; }
+  th.classList.add("stretch"); clearTimeout(th._t); th._t = setTimeout(() => th.classList.remove("stretch"), 240);
+}
+
+/* ---------- Giorni ---------- */
+let curDay = (() => { const i = DAYS.findIndex(d => d.date === warsawNow().date); return i >= 0 ? i : 0; })();
+
+let thumbDay = null;
+function renderTabs(){
+  const box = $("#daytabs");
+  if (!box.querySelector(".segthumb")) box.innerHTML = `<i class="segthumb" aria-hidden="true"></i>` + DAYS.map((d,i) => `<button role="tab" type="button" data-day="${i}"></button>`).join("");
+  const bs = box.querySelectorAll("button[data-day]");
+  bs.forEach((b,i) => { const d = DAYS[i]; b.style.setProperty("--dc", d.color); b.setAttribute("aria-selected", i === curDay);
+    b.innerHTML = `<span class="dot" style="background:${d.color}"></span>${d.short}<small>${doneCount(d)}/${stopsOf(d).length} tappe</small>`; });
+  moveThumb(box.querySelector(".segthumb"), bs[curDay], thumbDay !== null && thumbDay !== curDay);
+  thumbDay = curDay;
+  $("#livecount").textContent = `${DAYS.reduce((a,d)=>a+doneCount(d),0)} di ${total()} tappe fatte`;
+}
+
+/* Cosa succede adesso, nel giorno di oggi */
+function nowInfo(){
+  const n = warsawNow(), d = DAYS.find(x => x.date === n.date); if (!d) return null;
+  const its = d.items.filter(it => !it.sec && !isGone(it)).map(view);
+  let ci = -1; its.forEach((it,i) => { const s = times(it.t)[0]; if (s !== undefined && s <= n.min) ci = i; });
+  const next = its.slice(ci+1).find(isStop);
+  const cur = ci >= 0 ? its[ci] : null;
+  if (cur && !next) { const tt = times(cur.t); if (n.min > (tt[1] ?? tt[0]) + 90) return null; }
+  return { d, n, cur, next };
+}
+function renderNow(){
+  const info = nowInfo(), slot = $("#nowslot");
+  if (!info) { slot.innerHTML = ""; return; }
+  const { d, n, cur, next } = info;
+  let ring = 0, left = "", title, sub;
+  if (!cur) { title = "Si parte alle " + times(next.t).map(hhmm)[0]; sub = next.n; left = Math.max(0, times(next.t)[0] - n.min); ring = 0; }
+  else {
+    const tt = times(cur.t), s = tt[0], e = tt[1] ?? (next ? times(next.t)[0] : s + 60);
+    ring = Math.min(1, Math.max(0, (n.min - s) / Math.max(1, e - s)));
+    left = Math.max(0, e - n.min);
+    title = cur.n; sub = (tt[1] ? "fino alle " + hhmm(tt[1]) : "dalle " + hhmm(s)) + (next ? " · poi " + next.n : "");
+  }
+  const alerts = [];
+  if (d.id === "sab" && n.min >= 12*60+30 && n.min < 14*60+15) alerts.push("Highline alle 14:15, biglietti già comprati: uscite da MUR MUR entro le 14:10.");
+  if (d.id === "dom" && n.min >= 11*60 && n.min < 13*60+45) alerts.push("Bolt per l'aeroporto alle 13:45 · volo Wizz Air W61339 alle 17:30.");
+  const canDone = cur && isStop(cur) && !done[cur.key];
+  slot.innerHTML = `<div class="nowcard" style="--dc:${d.color};--grad:${TH[d.id].grad};--shc:${TH[d.id].sh}">
+    <div class="lbl">ADESSO · ${hhmm(n.min)}</div>
+    <div class="nowrow">
+      <div class="ring" style="background:conic-gradient(#fff 0 ${Math.round(ring*100)}%, rgba(255,255,255,.3) ${Math.round(ring*100)}% 100%)"><span>${left}′</span></div>
+      <div style="flex:1;min-width:0"><h3>${esc(title)}</h3><p>${esc(sub)}</p></div>
+    </div>
+    ${alerts.map(a => `<div class="alert">${esc(a)}</div>`).join("")}
+    <div class="two">
+      ${canDone ? `<button class="bigbtn" type="button" data-done="${cur.key}">Segna fatta</button>` : `<button class="bigbtn" type="button" data-goday="${DAYS.indexOf(d)}">Vedi il giorno</button>`}
+      ${next && (next.ll || next.q) ? `<a class="bigbtn fill" href="${dirUrl(next)}" target="_blank" rel="noopener">Vai alla prossima</a>` : `<span></span>`}
+    </div>
+  </div>`;
+}
+
+function rowHtml(d, raw, curKey){
+  const it = view(raw);
+  if (raw.note) { const bolt = /Bolt/.test(it.n) ? `<div class="chips"><button class="chip bolt" type="button" data-bolt="${esc(BOLT_ADDR.hotel)}">${I.car}Bolt per l'hotel</button></div>` : "";
+    return `<div class="row note"><div class="tcol"><b>${esc(it.t.replace(/–.*/,""))}</b></div><div class="body">${esc(it.n)}${bolt}</div></div>`; }
+  const isDone = !!done[it.key], tt = it.t.split("–");
+  const pt = it.ll && PT[it.ll];
+  const badges = [];
+  if (it.pending) badges.push(`<span class="badge pending">Da confermare</span>`);
+  else if (raw.pending) badges.push(`<span class="badge ok">${I.checkc}Confermato</span>`);
+  if (raw.custom) badges.push(`<span class="badge mod">Aggiunta da te</span>`);
+  else if (it.edited) badges.push(`<span class="badge mod">Modificata</span>`);
+  return `<div class="row${isDone?" done":""}${it.key===curKey?" current":""}" id="row-${it.key}">
+    <div class="tcol"><b>${esc(tt[0])}</b>${tt[1] ? `<small>– ${esc(tt[1])}</small>` : ""}</div>
+    <div class="body" data-stop="${it.key}">
+      ${badges.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px">${badges.join("")}</div>` : ""}
+      <h3>${esc(it.n)}<span class="chev">${I.chev}</span></h3>
+      ${it.d ? `<p class="desc">${esc(it.d)}</p>` : ""}
+    </div>
+    <button class="chip edit rowedit" type="button" data-edit="${it.key}" aria-label="Modifica ${esc(it.n)}">${I.pencil}</button>
+    <button class="check" type="button" data-key="${it.key}" aria-pressed="${isDone}" aria-label="${isDone?"Segna come da fare":"Segna come fatta"}: ${esc(it.n)}"><i>${I.check}</i></button>
+    ${(it.pending && raw.pendingNote) || raw.flag ? `<div class="fullnote">
+      ${it.pending && raw.pendingNote ? `<div class="flag"><b>In attesa di conferma:</b> ${esc(raw.pendingNote)}<br><button class="chip" type="button" data-confirm="${it.key}" style="background:#fff">${I.checkc}Segna come confermato</button></div>` : ""}
+      ${raw.flag ? `<div class="flag">${esc(raw.flag)}</div>` : ""}
+    </div>` : ""}
+    <div class="chips full">
+      ${it.m ? (it.m.startsWith("Bolt") && BOLT_ADDR[it.ll]
+        ? `<button class="chip move bolt" type="button" data-bolt="${esc(BOLT_ADDR[it.ll])}">${I.car}${esc(it.m)}</button>`
+        : `<span class="chip move">${it.m.startsWith("Bolt") ? I.car : I.walk}${esc(it.m)}</span>`) : ""}
+      <span class="brk"></span>
+      ${GUIDES[raw.id] ? `<button class="chip story ico" type="button" data-guide="${raw.id}" aria-label="Ascolta il racconto">${I.head}</button>` : ""}
+      ${pt ? `<button class="chip map ico" type="button" data-pt="${pt}" data-day="${d.id}" aria-label="Mappa">${I.mpin}</button>` : ""}
+      ${(it.ll || it.q) ? `<a class="chip go ico" href="${dirUrl(it)}" target="_blank" rel="noopener" aria-label="Indicazioni">${I.arrow}</a>` : ""}
+      ${raw.menu ? `<a class="chip menu ico" href="${menuUrl(it, raw)}" target="_blank" rel="noopener" aria-label="Menù">${I.fork}</a>` : ""}
+      <button class="chip att ico" type="button" data-att="${it.key}" aria-label="Allegati di ${esc(it.n)}">${I.clip}${(ATT[it.key]||[]).length ? ` <b>${ATT[it.key].length}</b>` : ""}</button>
+    </div>
+    ${(ATT[it.key]||[]).length ? `<div class="thumbs">${ATT[it.key].slice(0,6).map(a => `<button type="button" data-view="${a.id}" aria-label="Apri ${esc(a.name)}">${a.img ? `<img src="${a.url}" alt="">` : "PDF"}</button>`).join("")}</div>` : ""}
+  </div>`;
+}
+function renderDay(){
+  applyTheme();
+  const d = DAYS[curDay], stops = stopsOf(d), dc = doneCount(d);
+  const info = nowInfo(), curKey = info && info.d === d && info.cur ? info.cur.key : null;
+  let h = `<div class="dayhead" style="--dc:${d.color}">
+    <img class="banner" src="${d.banner}" alt="${esc(d.bannerAlt)}">
+    <button class="addtop" type="button" data-add="${d.id}" aria-label="Aggiungi una tappa">${I.plus}</button>
+    <div class="lbl">${esc(d.label.toUpperCase())}</div>
+    <h2>${esc(d.title)}</h2>
+    <p>${esc(d.intro)}</p>
+    <p>${dc} di ${stops.length} tappe di oggi spuntate. Tocca il cerchio per segnare una tappa come fatta.</p>
+    ${info && info.d === d && info.cur ? `<span class="nowpill">Adesso: ${esc(info.cur.n)}</span>` : ""}
+  </div>`;
+  if (d.warn) h += `<div class="warn"><strong>Attenzione — sabato pomeriggio</strong>${esc(d.warn)}</div>`;
+  let open = false;
+  d.items.forEach(it => {
+    if (it.sec) { if (open) h += `</div></div>`; h += `<div class="group" style="--dc:${d.color}"><div class="ghead">${esc(it.sec)}</div><div class="list">`; open = true; return; }
+    if (isGone(it)) return;
+    h += rowHtml(d, it, curKey);
+  });
+  if (open) h += `</div></div>`;
+  h += `<button class="addstop" type="button" data-add="${d.id}">${I.plus}Aggiungi una tappa a ${esc(d.short)}</button>`;
+  const gone = d.items.filter(it => isStop(it) && isGone(it));
+  if (gone.length) h += `<div class="gone"><b>Tappe eliminate</b>${gone.map(it => `<div><span>${esc(view(it).t)} · ${esc(view(it).n)}</span><button class="chip" type="button" data-restore="${it.key}">Ripristina</button></div>`).join("")}</div>`;
+  if (d.id === "sab" && murPending()) h += `<p class="foot">* MUR MUR ore 13:00: orario richiesto al ristorante, in attesa di conferma.</p>`;
+  if (d.footer) h += `<p class="foot">${esc(d.footer)}</p>`;
+  $("#dayview").innerHTML = h;
+}
+function renderAll(){ renderSummary(); renderTabs(); renderNow(); renderDay(); renderPoints(); renderMurNote(); }
+
+$("#daytabs").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (!b) return; curDay = +b.dataset.day; renderTabs(); renderDay(); });
+document.addEventListener("click", e => {
+  const so = e.target.closest("[data-stop]");
+  if (so && !e.target.closest("button,a")) { openStop(so.dataset.stop); return; }
+  const sd = e.target.closest("[data-sdone]");
+  if (sd) { const k = sd.dataset.sdone; if (done[k]) delete done[k]; else done[k] = true; store("varsavia-v2-spunte-v2", done); renderTabs(); renderNow(); renderDay(); openStop(k); return; }
+  const ck = e.target.closest(".check");
+  if (ck) { const k = ck.dataset.key; if (done[k]) delete done[k]; else done[k] = true; store("varsavia-v2-spunte-v2", done); renderTabs(); renderNow(); renderDay(); return; }
+  const dn = e.target.closest("[data-done]");
+  if (dn) { done[dn.dataset.done] = true; store("varsavia-v2-spunte-v2", done); renderTabs(); renderNow(); renderDay(); return; }
+  const gd = e.target.closest("[data-goday]");
+  if (gd) { curDay = +gd.dataset.goday; renderTabs(); renderDay(); return; }
+  const cf = e.target.closest("[data-confirm]");
+  if (cf) { const k = cf.dataset.confirm; edits[k] = { ...(edits[k]||{}), pending:false }; store("varsavia-v2-modifiche", edits); renderAll(); return; }
+  const mp = e.target.closest("[data-pt]");
+  if (mp) { closeStop(); filter = mp.dataset.day; show("mappa"); setTimeout(() => select(+mp.dataset.pt, true), 250); return; }
+  const bo = e.target.closest("[data-bolt]");
+  if (bo) { boltSheet(bo.dataset.bolt); return; }
+  const ed = e.target.closest("[data-edit]");
+  if (ed) { openEdit(ed.dataset.edit); return; }
+  const gd2 = e.target.closest("[data-guide]");
+  if (gd2) { openGuide(gd2.dataset.guide); return; }
+  const ad = e.target.closest("[data-add]");
+  if (ad) { openNew(ad.dataset.add); return; }
+  const rs = e.target.closest("[data-restore]");
+  if (rs) { const k = rs.dataset.restore; if (edits[k]) { delete edits[k].deleted; if (!Object.keys(edits[k]).length) delete edits[k]; } store("varsavia-v2-modifiche", edits); renderAll(); return; }
+  const at = e.target.closest("[data-att]");
+  if (at) { openAtt(at.dataset.att); return; }
+  const vw = e.target.closest("[data-view]");
+  if (vw) { viewAtt(+vw.dataset.view); return; }
+  const dl = e.target.closest("[data-delatt]");
+  if (dl) { delAtt(+dl.dataset.delatt); return; }
+});
+
+/* ---------- Scheda della tappa (v2) ---------- */
+function closeStop(){ const d = $("#stopdlg"); if (d.open) { d.close ? d.close() : d.removeAttribute("open"); } }
+function openStop(key){
+  let d = null, raw = null;
+  DAYS.forEach(x => x.items.forEach(it => { if (it.key === key) { d = x; raw = it; } }));
+  if (!raw) return;
+  const it = view(raw), t = TH[d.id], k = GUIDES[raw.id], pt = it.ll && PT[it.ll], isDone = !!done[key];
+  const tt = it.t.split("–");
+  const dayName = d.label.split(" ")[0].toUpperCase();
+  let arrive = "";
+  if (it.m) {
+    const bolt = it.m.startsWith("Bolt"), addr = bolt && BOLT_ADDR[it.ll];
+    const sub = bolt ? it.m.replace(/^Bolt\s*/, "") : (it.m.replace(/^A piedi\s*(·\s*)?/, "") || "Dalla tappa precedente");
+    arrive = `<div><div class="slabel">Come arrivare</div><div class="sarrive">
+      <span class="ic ${bolt ? "bolt" : "walk"}">${bolt ? I.car : I.walk}</span>
+      <div class="tx"><b>${bolt ? "Bolt" : "A piedi"}</b><span>${esc(sub.charAt(0).toUpperCase() + sub.slice(1))}</span></div>
+      ${addr ? `<button class="scall" type="button" data-bolt="${esc(addr)}">${I.car}Chiama</button>` : ""}
+    </div></div>`;
+  }
+  const notes = [
+    ...(it.pending && raw.pendingNote ? [`<b>In attesa di conferma:</b> ${esc(raw.pendingNote)}`] : []),
+    ...(raw.flag ? [esc(raw.flag)] : [])
+  ];
+  const rows = [];
+  if (BOLT_ADDR[it.ll]) rows.push(`<div class="srow"><span>Indirizzo</span><span>${esc(BOLT_ADDR[it.ll])}</span></div>`);
+  if (raw.menu) rows.push(`<a class="srow link" href="${menuUrl(it, raw)}" target="_blank" rel="noopener">Menù del locale ${I.chev}</a>`);
+  if (k) rows.push(`<a class="srow link" href="${k.src}" target="_blank" rel="noopener">Approfondisci la storia · ${esc(k.srcl)} ${I.chev}</a>`);
+  const f = $("#stopform");
+  f.style.cssText = `--dc:${d.color};--grad:${t.grad};--shc:${t.sh};--bg:${t.bg}`;
+  f.innerHTML = `<div class="sphoto"><img src="${d.banner}" alt="${esc(d.bannerAlt)}">
+      <button class="sback" type="submit" value="close" aria-label="Torna all'itinerario">${I.back}</button></div>
+    <div class="sbody">
+      <div class="shead"><div class="swhen">${dayName} · ${esc(tt[0])}${tt[1] ? " – " + esc(tt[1]) : ""}</div>
+        <h2 id="stoptitle">${esc(it.n)}</h2>${it.d ? `<p class="sdesc">${esc(it.d)}</p>` : ""}</div>
+      ${arrive}
+      <div class="sacts">
+        ${(it.ll || it.q) ? `<a class="primary" href="${dirUrl(it)}" target="_blank" rel="noopener">${I.arrow}Indicazioni</a>` : `<span class="off">${I.arrow}Indicazioni</span>`}
+        ${pt ? `<button type="button" class="map" data-pt="${pt}" data-day="${d.id}">${I.mpin}Mappa</button>` : `<span class="off">${I.mpin}Mappa</span>`}
+        <button type="button" class="att" data-att="${key}">${I.clip}Allega${(ATT[key]||[]).length ? ` (${ATT[key].length})` : ""}</button>
+        <button type="button" class="fatta${isDone ? " on" : ""}" data-sdone="${key}" aria-pressed="${isDone}">${isDone ? I.checkc : `<i class="ring0"></i>`}Fatta</button>
+      </div>
+      ${notes.map(n => `<div class="flag">${n}</div>`).join("")}
+      ${k ? `<button class="sstory" type="button" data-guide="${raw.id}">
+        <span class="ic">${I.head}</span>
+        <span class="tx"><b>Racconto</b><span>${esc(k.brief)}</span></span>
+        <span class="play">${PLAY_SVG}</span></button>` : ""}
+      ${rows.length ? `<div class="slist">${rows.join("")}</div>` : ""}
+    </div>`;
+  const dlg = $("#stopdlg"); if (!dlg.open) { dlg.showModal ? dlg.showModal() : dlg.setAttribute("open",""); }
+  f.scrollTop = 0;
+}
+
+/* ---------- Racconti ---------- */
+const synth = window.speechSynthesis;
+const PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>';
+const PAUSE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/></svg>';
+let gVoice = null;
+function pickVoice(){
+  if (!synth) return null;
+  const vs = synth.getVoices().filter(v => /^it/i.test(v.lang));
+  const score = v => (/premium/i.test(v.name) ? 40 : 0) + (/enhanced|avanzat|migliorat|natural|neural/i.test(v.name) ? 30 : 0)
+    + (/federica|luca|alice|paola|emma|elsa|isabella|diego/i.test(v.name) ? 10 : 0) + (v.localService ? 2 : 0) - (/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|eloquence/i.test(v.name) ? 50 : 0);
+  return vs.sort((a,b) => score(b) - score(a))[0] || null;
+}
+if (synth) { gVoice = pickVoice(); synth.onvoiceschanged = () => { gVoice = pickVoice(); }; }
+
+/* iPhone: la voce del telefono rispetta il tasto silenzioso. Un audio muto in loop
+   porta la sessione audio in modalità "riproduzione", come un'app di musica o podcast. */
+let keepAlive = null;
+function silentWav(){
+  const sr = 8000, n = sr, b = new ArrayBuffer(44 + n*2), v = new DataView(b);
+  const w = (o,t) => { for (let i = 0; i < t.length; i++) v.setUint8(o+i, t.charCodeAt(i)); };
+  w(0,"RIFF"); v.setUint32(4,36+n*2,true); w(8,"WAVE"); w(12,"fmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,"data"); v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b], { type:"audio/wav" }));
+}
+function audioOn(){
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch(e) {}
+  if (!keepAlive) { keepAlive = new Audio(silentWav()); keepAlive.loop = true; keepAlive.setAttribute("playsinline",""); }
+  const pr = keepAlive.play(); if (pr && pr.catch) pr.catch(() => {});
+}
+function audioOff(){ if (keepAlive) keepAlive.pause(); }
+/* Il racconto è diviso in frasi. La durata è stimata dai caratteri (la voce del telefono non la dice). */
+const SAVE_KEY = "varsavia-v2-ascolto";
+const P = { key:null, sents:[], total:1, i:0, state:"stop", t0:0, cps:13, gen:0, dragging:null, minimized:false };
+function buildSents(story){
+  const out = []; let c = 0;
+  story.forEach((par, p) => { (par.match(/[^.!?…]+[.!?…]+["»”]?\s*|[^.!?…]+$/g) || [par]).forEach(t => { t = t.trim(); if (!t) return; out.push({ t, p, start:c }); c += t.length + 1; }); });
+  return { out, total: Math.max(c, 1) };
+}
+function loadStory(id){ const b = buildSents(GUIDES[id].story); P.key = id; P.sents = b.out; P.total = b.total; P.i = 0; }
+const titleOf = id => { const raw = DAYS.flatMap(d => d.items).find(it => it.id === id); return raw ? view(raw).n : ""; };
+const fmt = sec => { sec = Math.max(0, Math.round(sec)); return Math.floor(sec/60) + ":" + String(sec%60).padStart(2,"0"); };
+function save(){ try { if (P.key && P.state !== "stop") localStorage.setItem(SAVE_KEY, JSON.stringify({ key:P.key, i:P.i })); else localStorage.removeItem(SAVE_KEY); } catch(e) {} }
+function posChars(){
+  const s = P.sents[P.i]; if (!s) return P.total;
+  if (P.state !== "play" || !P.t0) return s.start;
+  return Math.min(s.start + (performance.now() - P.t0) / 1000 * P.cps, s.start + s.t.length);
+}
+function paintSeek(el, frac){ el.value = Math.round(frac * 1000); el.style.setProperty("--pct", (frac*100).toFixed(1) + "%"); }
+function paintTimes(chars){
+  const cur = fmt(chars / P.cps), rem = "-" + fmt((P.total - chars) / P.cps);
+  $("#gcur").textContent = cur; $("#grem").textContent = rem; $("#mcur").textContent = cur; $("#mrem").textContent = rem;
+}
+function gUI(){
+  const dragEl = P.dragging && $(P.dragging);
+  const frac = dragEl ? +dragEl.value / 1000 : posChars() / P.total;
+  ["#gseek", "#mseek"].forEach(sel => { if (sel !== P.dragging) paintSeek($(sel), frac); });
+  paintTimes(frac * P.total);
+  const playing = P.state === "play";
+  $("#gplay").innerHTML = playing ? PAUSE_SVG : PLAY_SVG; $("#gplay").setAttribute("aria-label", playing ? "Pausa" : (P.state === "pause" ? "Riprendi" : "Ascolta"));
+  $("#mplay").innerHTML = playing ? PAUSE_SVG : PLAY_SVG; $("#mplay").setAttribute("aria-label", playing ? "Pausa" : "Riprendi");
+  const cp = P.state !== "stop" && P.sents[P.i] ? P.sents[P.i].p : -1;
+  document.querySelectorAll("#gtext p").forEach((el,i) => el.classList.toggle("on", i === cp));
+  const show = P.minimized && P.key && P.state !== "stop";
+  $("#mini").hidden = !show; document.body.classList.toggle("hasmini", !!show);
+}
+/* si ferma dove era arrivato, senza perdere il punto (schermo bloccato, telefonata, altra app…) */
+function interrupted(idx){
+  if (P.state !== "play") return;
+  P.gen++; P.state = "pause"; P.i = idx; P.t0 = 0;
+  if (synth) synth.cancel(); audioOff(); save(); gUI();
+}
+function finish(){ P.gen++; P.state = "stop"; P.i = 0; P.t0 = 0; P.minimized = false; audioOff(); save(); gUI(); }
+function speakFrom(i){
+  if (!synth) return;
+  audioOn();
+  P.gen++; const g = P.gen;
+  /* fermare la voce e farla ripartire nello stesso istante sull'iPhone può far perdere la richiesta:
+     se stava parlando la fermo e aspetto un attimo, altrimenti parte subito */
+  const busy = synth.speaking || synth.pending;
+  if (busy) synth.cancel();
+  if (synth.paused) synth.resume();
+  P.i = Math.max(0, Math.min(i, P.sents.length - 1)); P.state = "play"; P.t0 = 0; save();
+  const go = (tries) => {
+    if (g !== P.gen || P.state !== "play") return;
+    const s = P.sents[P.i]; if (!s) { finish(); return; }
+    const idx = P.i, u = new SpeechSynthesisUtterance(s.t); P.utt = u;
+    u.lang = "it-IT"; if (gVoice) u.voice = gVoice; u.rate = 0.9; u.pitch = 1;
+    const mine = () => g === P.gen && P.i === idx && P.utt === u;
+    u.onstart = () => { if (mine()) { P.t0 = performance.now(); gUI(); } };
+    u.onend = () => {
+      if (!mine() || P.state !== "play") return;
+      const el = P.t0 ? (performance.now() - P.t0) / 1000 : 0, expected = s.t.length / P.cps;
+      /* finita troppo presto o a schermo spento: è stata interrotta, non è finita davvero */
+      if (document.hidden || !P.t0 || el < expected * 0.35) { interrupted(idx); return; }
+      if (s.t.length > 25) P.cps = Math.min(18, Math.max(9, P.cps * 0.7 + (s.t.length / el) * 0.3));
+      P.i++; P.t0 = 0; save(); gUI();
+      const next = P.sents[P.i], pel = next && document.querySelectorAll("#gtext p")[next.p];
+      if (next && next.p !== s.p && pel && $("#gmore").open && $("#guidedlg").open) pel.scrollIntoView({ block:"nearest", behavior:"smooth" });
+      setTimeout(() => go(0), next && next.p !== s.p ? 500 : 40);
+    };
+    u.onerror = () => { if (mine()) interrupted(idx); };
+    synth.speak(u);
+    /* se il telefono ha ignorato la richiesta (non parla e non ha niente in coda), la ripete.
+       Se sta già parlando ma non l'ha segnalato, non la interrompe. */
+    setTimeout(() => {
+      if (!mine() || P.state !== "play" || P.t0) return;
+      if (synth.speaking) { P.t0 = performance.now(); return; }
+      if (!synth.pending && tries < 2) { P.utt = null; go(tries + 1); }
+    }, 1000);
+  };
+  if (busy) setTimeout(() => go(0), 90); else go(0);
+  gUI();
+}
+function pauseP(){ if (P.state !== "play") return; P.gen++; P.state = "pause"; P.t0 = 0; if (synth) synth.cancel(); audioOff(); save(); gUI(); }
+function stopP(){ P.gen++; P.state = "stop"; P.i = 0; P.t0 = 0; P.minimized = false; if (synth) synth.cancel(); audioOff(); save(); gUI(); }
+function toggleP(){
+  if (!synth) { alert("Questo browser non può leggere ad alta voce: puoi leggere il racconto nella finestra."); return; }
+  if (P.state === "play") pauseP(); else speakFrom(P.i);
+}
+function seekTo(frac){
+  const target = frac * P.total; let i = 0;
+  for (let k = 0; k < P.sents.length; k++) if (P.sents[k].start <= target + 1) i = k;
+  if (P.state === "play") speakFrom(i); else { P.i = i; if (P.state === "stop") P.state = "pause"; save(); gUI(); }
+}
+/* controllo continuo: aggiorna la barra e si accorge se la voce si è fermata da sola */
+setInterval(() => {
+  if (P.state !== "play") return;
+  const s = P.sents[P.i];
+  if (P.t0 && s && !synth.speaking && !synth.pending && (performance.now() - P.t0) / 1000 > s.t.length / P.cps * 1.8 + 3) interrupted(P.i);
+  gUI();
+}, 250);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || P.state !== "play") return;
+  setTimeout(() => { if (P.state === "play" && (!synth.speaking || synth.paused)) interrupted(P.i); }, 700);
+});
+["#gseek", "#mseek"].forEach(sel => {
+  const el = $(sel);
+  const done = () => { if (P.dragging !== sel) return; P.dragging = null; seekTo(+el.value / 1000); };
+  el.addEventListener("input", () => {
+    if (P.dragging !== sel && P.state === "play") { P.gen++; P.t0 = 0; if (synth) synth.cancel(); }
+    P.dragging = sel; const f = +el.value / 1000; el.style.setProperty("--pct", (f*100).toFixed(1) + "%"); paintTimes(f * P.total); });
+  el.addEventListener("change", done);
+  el.addEventListener("pointerup", () => setTimeout(done, 30));
+  el.addEventListener("touchend", () => setTimeout(done, 30));
+});
+$("#gplay").addEventListener("click", toggleP);
+$("#mplay").addEventListener("click", toggleP);
+$("#grestart").addEventListener("click", () => { if (synth) speakFrom(0); });
+$("#gtext").addEventListener("click", e => { const p = e.target.closest("p[data-i]"); if (!p || !synth) return; const i = P.sents.findIndex(s => s.p === +p.dataset.i); if (i >= 0) speakFrom(i); });
+$("#gmin").addEventListener("click", () => { P.minimized = true; const d = $("#guidedlg"); d.close ? d.close() : d.removeAttribute("open"); gUI(); });
+$("#guidedlg").addEventListener("close", () => { if (!P.minimized) stopP(); });
+$("#mopen").addEventListener("click", () => openGuide(P.key, true));
+$("#mclose").addEventListener("click", stopP);
+/* avanti o indietro di 10 secondi: riparte dall'inizio della frase in quel punto */
+function skip(sec){
+  if (!P.key || !P.sents.length) return;
+  const cur = posChars(), target = cur + sec * P.cps; let i = 0;
+  for (let k = 0; k < P.sents.length; k++) if (P.sents[k].start <= target) i = k;
+  if (sec > 0 && i <= P.i) i = P.i + 1;
+  if (sec < 0 && i >= P.i && cur - P.sents[P.i].start < 2 * P.cps) i = P.i - 1;
+  i = Math.max(0, Math.min(i, P.sents.length - 1));
+  if (P.state === "play") speakFrom(i); else { P.i = i; P.state = "pause"; save(); gUI(); }
+}
+document.querySelectorAll("[data-skip]").forEach(b => b.addEventListener("click", () => skip(+b.dataset.skip)));
+function openGuide(id, resume){
+  const k = GUIDES[id]; if (!k) return;
+  if (!(resume || id === P.key)) { stopP(); loadStory(id); }
+  P.minimized = false;
+  const raw = DAYS.flatMap(d => d.items).find(it => it.id === id);
+  $("#guidetitle").textContent = titleOf(id); $("#mtitle").textContent = titleOf(id);
+  $("#gbrief").textContent = k.brief;
+  $("#gmore").open = false;
+  $("#gtext").innerHTML = k.story.map((t,i) => `<p data-i="${i}">${esc(t)}</p>`).join("");
+  const info = [...(raw && raw.m ? ["Come arrivare: " + view(raw).m + "."] : []), ...k.info];
+  $("#ginfo").innerHTML = info.length ? `<b>Da sapere</b>${info.map(esc).join("<br>")}` : ""; $("#ginfo").hidden = !info.length;
+  $("#gsrc").href = k.src; $("#gsrc").textContent = "Approfondisci la storia · " + k.srcl + " ↗";
+  gUI();
+  const dlg = $("#guidedlg"); if (!dlg.open) { dlg.showModal ? dlg.showModal() : dlg.setAttribute("open",""); }
+  $("#guidedlg form").scrollTop = 0;
+}
+$("#mini .mico").innerHTML = I.head;
+try {
+  const sv = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+  if (sv && GUIDES[sv.key]) { loadStory(sv.key); P.i = Math.min(sv.i | 0, P.sents.length - 1); P.state = "pause"; P.minimized = true; $("#mtitle").textContent = titleOf(sv.key); gUI(); }
+} catch(e) {}
+
+/* ---------- Menù e allegati ---------- */
+function menuLabel(raw){ return typeof raw.menu === "string" && raw.menu.endsWith("|pdf") ? "Menù PDF" : "Menù"; }
+function menuUrl(it, raw){ if (raw && typeof raw.menu === "string") return raw.menu.split("|")[0]; return "https://www.google.com/search?q=" + encodeURIComponent(it.n.replace(/^(Pranzo|Cena)\s+/,"").replace(/\s+[–-]\s+/," ") + " Warszawa menu"); }
+const ATT = {}; let attDb = null, attKey = null;
+function openDb(){
+  return new Promise((res, rej) => {
+    if (!("indexedDB" in window)) return rej(new Error("no idb"));
+    const r = indexedDB.open("varsavia-v2-allegati", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("files", { keyPath:"id", autoIncrement:true });
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+function tx(mode){ return attDb.transaction("files", mode).objectStore("files"); }
+function addToCache(rec){
+  const a = { id:rec.id, key:rec.key, name:rec.name, type:rec.type, img:/^image\//.test(rec.type), url:URL.createObjectURL(rec.blob) };
+  (ATT[rec.key] = ATT[rec.key] || []).push(a); return a;
+}
+async function loadAtt(){
+  try { attDb = await openDb(); } catch(e) { return; }
+  const req = tx("readonly").getAll();
+  req.onsuccess = () => { req.result.forEach(addToCache); renderDay(); };
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+}
+function allAtt(){ return Object.values(ATT).flat(); }
+function renderAttList(){
+  const list = ATT[attKey] || [];
+  $("#attlist").innerHTML = list.length ? list.map(a => `<div class="attitem">
+      <button type="button" class="pv" data-view="${a.id}" aria-label="Apri ${esc(a.name)}">${a.img ? `<img src="${a.url}" alt="">` : "PDF"}</button>
+      <span class="nm">${esc(a.name)}</span>
+      <button type="button" class="del" data-delatt="${a.id}" aria-label="Elimina ${esc(a.name)}">Elimina</button></div>`).join("")
+    : `<p class="attempty">Nessun allegato. Aggiungi lo screenshot dei biglietti, una prenotazione o un PDF.</p>`;
+}
+function openAtt(key){
+  const raw = findRaw(key); if (!raw) return; attKey = key;
+  if (!attDb) { alert("Questo browser non permette di salvare file. Prova con Safari o Chrome, non in navigazione privata."); return; }
+  $("#attsub").textContent = view(raw).n; renderAttList();
+  const dlg = $("#attdlg"); dlg.showModal ? dlg.showModal() : dlg.setAttribute("open","");
+}
+$("#attinput").addEventListener("change", async e => {
+  const files = [...e.target.files]; e.target.value = "";
+  for (const f of files) {
+    const rec = { key:attKey, name:f.name || "file", type:f.type || "", blob:f, added:Date.now() };
+    await new Promise(res => { const r = tx("readwrite").add(rec); r.onsuccess = () => { rec.id = r.result; addToCache(rec); res(); }; r.onerror = () => { alert("Non sono riuscito a salvare " + rec.name + ": spazio esaurito?"); res(); }; });
+  }
+  renderAttList(); renderDay();
+});
+function delAtt(id){
+  const a = allAtt().find(x => x.id === id); if (!a || !confirm("Eliminare " + a.name + "?")) return;
+  tx("readwrite").delete(id);
+  ATT[a.key] = ATT[a.key].filter(x => x.id !== id); URL.revokeObjectURL(a.url);
+  renderAttList(); renderDay();
+}
+function viewAtt(id){
+  const a = allAtt().find(x => x.id === id); if (!a) return;
+  if (!a.img) { window.open(a.url, "_blank"); return; }
+  $("#viewimg").src = a.url; $("#viewimg").alt = a.name; $("#viewopen").href = a.url;
+  const dlg = $("#viewdlg"); dlg.showModal ? dlg.showModal() : dlg.setAttribute("open","");
+}
+loadAtt();
+
+/* ---------- Modifica tappa ---------- */
+let editing = null;
+function findRaw(key){ for (const d of DAYS) for (const it of d.items) if (it.key === key) return it; return null; }
+let creating = null;
+function openDlg(){ const dlg = $("#editdlg"); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open",""); }
+function closeDlg(){ const dlg = $("#editdlg"); dlg.close ? dlg.close() : dlg.removeAttribute("open"); }
+function openNew(dayId){
+  editing = null; creating = true;
+  $("#edittitle").textContent = "Nuova tappa";
+  $("#f-day").innerHTML = DAYS.map(d => `<option value="${d.id}"${d.id===dayId?" selected":""}>${esc(d.label)}</option>`).join("");
+  $("#f-dayrow").hidden = false; $("#f-t").value = ""; $("#f-n").value = ""; $("#f-d").value = ""; $("#f-p").checked = false;
+  $("#f-t").placeholder = "es. 16:00 oppure 16:00–17:00"; $("#f-n").placeholder = "es. Caffè da Wedel";
+  $("#f-orig").textContent = "Il posto si apre su Google Maps cercando il nome a Varsavia.";
+  $("#f-reset").hidden = true; $("#f-del").hidden = true; $("#f-save").textContent = "Aggiungi";
+  openDlg(); setTimeout(() => $("#f-n").focus(), 50);
+}
+function openEdit(key){
+  const raw = findRaw(key); if (!raw) return; editing = key; creating = null; const v = view(raw);
+  $("#edittitle").textContent = "Modifica tappa"; $("#f-dayrow").hidden = true; $("#f-save").textContent = "Salva";
+  $("#f-t").placeholder = ""; $("#f-n").placeholder = "";
+  $("#f-reset").hidden = !!raw.custom; $("#f-del").hidden = false;
+  $("#f-t").value = v.t; $("#f-n").value = v.n; $("#f-d").value = v.d || ""; $("#f-p").checked = v.pending;
+  $("#f-orig").textContent = raw.custom ? "Tappa aggiunta da te." : "Dal PDF: " + raw.t + " · " + raw.n;
+  openDlg();
+}
+$("#editform").addEventListener("submit", e => {
+  const action = e.submitter ? e.submitter.value : "save";
+  if (action === "save" && creating) {
+    const n = $("#f-n").value.trim();
+    if (!n) { e.preventDefault(); $("#f-n").focus(); return; }
+    const dayId = $("#f-day").value, c = { id:"u" + Date.now().toString(36), t:$("#f-t").value.trim(), n, d:$("#f-d").value.trim() };
+    if ($("#f-p").checked) c.pending = true;
+    (added[dayId] = added[dayId] || []).push(c); store("varsavia-v2-aggiunte", added);
+    injectCustom(); curDay = DAYS.findIndex(d => d.id === dayId); renderAll();
+    setTimeout(() => { const r = document.getElementById("row-" + dayId + "-" + c.id); if (r) r.scrollIntoView({ block:"center", behavior:"smooth" }); }, 80);
+  } else if (action === "save" && editing) {
+    const raw = findRaw(editing), o = {};
+    const t = $("#f-t").value.trim(), n = $("#f-n").value.trim(), d = $("#f-d").value.trim(), p = $("#f-p").checked;
+    if (t && t !== raw.t) o.t = t; if (n && n !== raw.n) o.n = n; if (d !== (raw.d || "")) o.d = d; if (p !== !!raw.pending) o.pending = p;
+    if (Object.keys(o).length) edits[editing] = o; else delete edits[editing];
+    store("varsavia-v2-modifiche", edits); renderAll();
+  }
+  if (!$("#editdlg").showModal) { e.preventDefault(); $("#editdlg").removeAttribute("open"); }
+});
+$("#f-del").addEventListener("click", () => {
+  if (!editing) return; const raw = findRaw(editing); if (!raw) return;
+  if (!confirm("Eliminare «" + view(raw).n + "»?" + (raw.custom ? "" : " Potrai ripristinarla in fondo al giorno."))) return;
+  if (raw.custom) { const dId = editing.split("-")[0]; added[dId] = (added[dId] || []).filter(c => dId + "-" + c.id !== editing); store("varsavia-v2-aggiunte", added); delete edits[editing]; delete done[editing]; store("varsavia-v2-spunte-v2", done); injectCustom(); }
+  else edits[editing] = { ...(edits[editing] || {}), deleted:true };
+  store("varsavia-v2-modifiche", edits); closeDlg(); renderAll();
+});
+$("#f-reset").addEventListener("click", () => { if (!editing) return; delete edits[editing]; store("varsavia-v2-modifiche", edits); const dlg = $("#editdlg"); dlg.close ? dlg.close() : dlg.removeAttribute("open"); renderAll(); });
+
+/* ---------- Mappa ---------- */
+let map = null, markers = {}, selected = null, mapMode = null, filter = "tutti", routeLine = null;
+const dayOfPoint = n => { const w = POINTS[n-1][3]; return { ven:/Ven/.test(w), sab:/Sab/.test(w), dom:/Dom/.test(w) }; };
+const inFilter = n => filter === "tutti" || dayOfPoint(n)[filter];
+const pointWhen = p => p[0] === 20 && murPending() ? p[3] + " *" : p[3];
+function renderMurNote(){ $("#murnote").hidden = !murPending(); }
+function renderFilters(){
+  const opts = [["tutti","Tutti","#5f7263"],["ven","Ven","#b0704f"],["sab","Sab","#5b7186"],["dom","Dom","#7d5a6e"]];
+  $("#filters").innerHTML = opts.map(([k,l,c]) => `<button type="button" style="--fc:${c}" aria-pressed="${filter===k}" data-f="${k}">${l}</button>`).join("");
+}
+$("#filters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; applyFilter(); });
+function applyFilter(){
+  renderFilters(); renderPoints();
+  if (mapMode === "leaflet") {
+    POINTS.forEach(([n]) => markers[n].setIcon(pinIcon(n, n===selected)));
+    if (routeLine) { routeLine.remove(); routeLine = null; }
+    if (filter !== "tutti") {
+      const col = {ven:"#b0704f",sab:"#5b7186",dom:"#7d5a6e"}[filter];
+      const pts = ROUTE[filter].map(n => LL[POINTS[n-1][2]]);
+      routeLine = L.polyline(pts, {color:col, weight:3, dashArray:"6 6", opacity:.9}).addTo(map);
+      const fit = ROUTE[filter].filter(n => n !== 1).map(n => LL[POINTS[n-1][2]]);
+      map.fitBounds(L.latLngBounds(fit), {padding:[30,30]});
+    } else map.fitBounds(L.latLngBounds(POINTS.filter(p=>p[0]!==1).map(p=>LL[p[2]])), {padding:[24,24]});
+  } else if (mapMode === "fallback") drawFallback();
+}
+function pinIcon(n, sel){ const dim = !inFilter(n) && !sel; return L.divIcon({className:"", html:`<div class="pin${sel?" sel":""}${dim?" dim":""}">${n}</div>`, iconSize:sel?[34,34]:[28,28], iconAnchor:sel?[17,17]:[14,14]}); }
+function renderPoints(){
+  const list = POINTS.filter(p => inFilter(p[0]));
+  const names = {tutti:"Tutti i 26 punti", ven:"Venerdì 11", sab:"Sabato 12", dom:"Domenica 13"};
+  $("#plisthead").textContent = filter === "tutti" ? names.tutti : `${names[filter]} · ${list.length} punti`;
+  $("#points").innerHTML = list.map(p => `<div class="prow${selected===p[0]?" sel":""}" data-n="${p[0]}" role="button" tabindex="0">
+    <span class="num">${p[0]}</span><span class="nm">${esc(p[1])}<small>${esc(pointWhen(p))}</small></span>
+    <a href="https://www.google.com/maps/search/?api=1&query=${LL[p[2]].join(",")}" target="_blank" rel="noopener">Maps</a></div>`).join("");
+}
+function select(n, fly){
+  const prev = selected; selected = n; const p = POINTS[n-1];
+  const sh = $("#sheet"); sh.style.display = "flex";
+  sh.innerHTML = `<div style="flex:1;min-width:0"><b>${n}. ${esc(p[1])}</b><span>${esc(pointWhen(p))}</span></div>
+    <a class="bigbtn fill" href="https://www.google.com/maps/dir/?api=1&destination=${LL[p[2]].join(",")}&travelmode=walking" target="_blank" rel="noopener">Vai</a>`;
+  if (mapMode === "leaflet") {
+    if (prev && markers[prev]) { markers[prev].setIcon(pinIcon(prev,false)); markers[prev].setZIndexOffset(0); }
+    markers[n].setIcon(pinIcon(n,true)); markers[n].setZIndexOffset(1000);
+    if (fly) map.setView(LL[p[2]], Math.max(map.getZoom(), 15), {animate:true});
+  } else if (mapMode === "fallback") drawFallback();
+  renderPoints();
+}
+function drawFallback(){
+  const pts = POINTS.map(p => LL[p[2]]);
+  const kx = Math.cos(52.235*Math.PI/180);
+  /* l'aeroporto (1) è lontano: viene fissato sul bordo in basso */
+  const city = pts.slice(1), xs = city.map(p => p[1]*kx), ys = city.map(p => p[0]);
+  const minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys);
+  const W=Math.max(300, $("#mapfallback").clientWidth || 343), H=380, m=22, s=Math.min((W-2*m)/(maxX-minX),(H-2*m-60)/(maxY-minY));
+  const ox=(W-(maxX-minX)*s)/2, oy=(H-60-(maxY-minY)*s)/2+60;
+  const P = p => { const x=ox+(p[1]*kx-minX)*s, y=H-(oy+(p[0]-minY)*s); return [Math.min(W-m,Math.max(m,x)), Math.min(H-70,Math.max(m,y))]; };
+  let g = "";
+  POINTS.forEach(([n]) => { if (n===selected) return; const [x,y]=P(pts[n-1]); const op = inFilter(n) ? 1 : .3;
+    g += `<g data-n="${n}" style="cursor:pointer" opacity="${op}"><circle cx="${x}" cy="${y}" r="11" fill="#5f7263" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="sans-serif">${n}</text></g>`; });
+  if (selected) { const [x,y]=P(pts[selected-1]);
+    g += `<g data-n="${selected}"><circle cx="${x}" cy="${y}" r="16" fill="#b0704f" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="sans-serif">${selected}</text></g>`; }
+  $("#mapfallback").innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="#EEF1EC"/>${g}</svg>`;
+}
+function useFallback(){
+  if (mapMode === "fallback") return;
+  mapMode = "fallback";
+  $("#map").style.display = "none"; $("#mapfallback").style.display = "block";
+  $("#mapcap").innerHTML = 'Mappa statica schematica (la mappa interattiva non si è caricata). Il punto 1, l’aeroporto, è fuori scala in basso. Coordinate da <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="text-decoration:underline">OpenStreetMap</a>.';
+  drawFallback();
+}
+$("#mapfallback").addEventListener("click", e => { const g = e.target.closest("g[data-n]"); if (g) select(+g.dataset.n, false); });
+function initMap(){
+  if (mapMode) { if (map) map.invalidateSize(); applyFilter(); return; }
+  if (typeof L === "undefined") { useFallback(); return; }
+  try {
+    mapMode = "leaflet";
+    map = L.map("map", {zoomControl:true, attributionControl:true});
+    let loaded = false, errors = 0;
+    const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+    tiles.on("tileload", () => { loaded = true; });
+    tiles.on("tileerror", () => { errors++; if (!loaded && errors >= 6) useFallback(); });
+    setTimeout(() => { if (!loaded) useFallback(); }, 8000);
+    POINTS.forEach(([n,name,k]) => { markers[n] = L.marker(LL[k], {icon:pinIcon(n,false), title:`${n}. ${name}`, keyboard:true}).addTo(map).on("click", () => select(n,false)); });
+    applyFilter();
+  } catch(e) { useFallback(); }
+}
+$("#points").addEventListener("click", e => { if (e.target.closest("a")) return; const r = e.target.closest(".prow"); if (r) { select(+r.dataset.n, true); document.querySelector(".mapbox").scrollIntoView({block:"nearest", behavior:"smooth"}); } });
+$("#points").addEventListener("keydown", e => { if ((e.key==="Enter"||e.key===" ") && e.target.classList.contains("prow")) { e.preventDefault(); select(+e.target.dataset.n, true); } });
+
+/* ---------- Storie ---------- */
+function renderStories(){
+  const nPosted = STORIES.filter(s => posted[s.id]).length;
+  $("#pbar").style.width = (nPosted*10) + "%"; $("#ptext").textContent = `${nPosted} di 10 pubblicate`;
+  $("#stories").innerHTML = STORIES.map(s => `<article class="story" id="story-${s.id}">
+    <img src="../img/story-${s.id}.png" alt="${esc(s.alt)}" loading="lazy" width="900" height="${s.id===2?450:300}">
+    <div class="sb"><div class="lbl" style="color:${s.c}">${esc(s.lbl)}</div><h3>${esc(s.title)}</h3>
+    <p><b>Scatta così:</b> ${esc(s.shot)}</p><p><b>Consiglio:</b> ${esc(s.tip)}</p>
+    <div class="two" style="--dc:${s.c}">
+      <a class="bigbtn" href="../img/story-${s.id}.png" download="scritta-${s.id}.png" target="_blank" rel="noopener">Salva immagine</a>
+      <button class="bigbtn ${posted[s.id] ? "ok" : "fill"}" type="button" data-post="${s.id}" aria-pressed="${!!posted[s.id]}">${posted[s.id] ? I.checkc + "Pubblicata" : "Segna pubblicata"}</button>
+    </div></div></article>`).join("");
+}
+$("#stories").addEventListener("click", e => { const b = e.target.closest("[data-post]"); if (!b) return; const id = b.dataset.post; if (posted[id]) delete posted[id]; else posted[id] = true; store("varsavia-v2-storie", posted); renderStories(); });
+
+/* Avviso quando si è vicini a un punto da storia (solo con l'app aperta) */
+let watchId = null; const shown = {};
+/* Bolt: copia la destinazione e apre l'app (Bolt non ha un link pubblico con la destinazione già inserita) */
+function boltUrl(){
+  const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) return "intent://#Intent;package=ee.mtakso.client;S.browser_fallback_url=" + encodeURIComponent("https://play.google.com/store/apps/details?id=ee.mtakso.client") + ";end";
+  return "https://apps.apple.com/app/id675033630";
+}
+async function boltSheet(addr){
+  let copied = false;
+  try { await navigator.clipboard.writeText(addr); copied = true; } catch(e) {}
+  const t = $("#toast"); t.classList.add("boltsheet");
+  t.innerHTML = `<div><b>${copied ? "Destinazione copiata" : "Destinazione"}</b><span>${esc(addr)}</span><br><span>${copied ? "In Bolt tocca «Dove vai?» e incolla." : "Tienila premuta per copiarla, poi incollala in Bolt."}</span></div>
+    <div class="two" style="--dc:#0b6b3a"><button class="bigbtn" type="button" id="boltclose">Chiudi</button><a class="bigbtn fill" href="${boltUrl()}" id="boltopen">Apri Bolt</a></div>`;
+  t.classList.add("show");
+  $("#boltclose").onclick = () => t.classList.remove("show");
+  $("#boltopen").onclick = () => setTimeout(() => t.classList.remove("show"), 500);
+}
+function toast(s){
+  $("#toast").classList.remove("boltsheet");
+  const t = $("#toast");
+  t.innerHTML = `<img src="../img/story-${s.id}.png" alt=""><div><b>Sei vicina: ${esc(s.title.replace(/,.*$/,"").replace(/\.$/,""))}</b><span>È il momento della storia n. ${s.id}</span></div><button type="button" id="toastopen">Apri</button>`;
+  t.classList.add("show"); if (navigator.vibrate) navigator.vibrate([120,60,120]);
+  $("#toastopen").onclick = () => { t.classList.remove("show"); show("storie"); setTimeout(() => $("#story-"+s.id).scrollIntoView({behavior:"smooth"}), 100); };
+  setTimeout(() => t.classList.remove("show"), 12000);
+}
+function onPos(pos){
+  const here = [pos.coords.latitude, pos.coords.longitude], today = warsawNow().date;
+  const dayId = (DAYS.find(d => d.date === today) || {}).id;
+  STORIES.forEach(s => {
+    if (shown[s.id] || posted[s.id]) return;
+    if (dayId && s.day !== dayId) return;
+    if (hav(here, LL[s.ll]) * 1000 <= 150) { shown[s.id] = true; toast(s); }
+  });
+}
+$("#geobtn").addEventListener("click", () => {
+  const st = $("#geostate"), b = $("#geobtn");
+  if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; b.textContent = "Avvisami quando sono vicina"; st.textContent = "Avvisi di vicinanza spenti."; return; }
+  if (!("geolocation" in navigator)) { st.textContent = "Questo browser non permette di usare la posizione."; return; }
+  watchId = navigator.geolocation.watchPosition(onPos, err => { st.textContent = err.code === 1 ? "Permesso per la posizione negato: attivalo nelle impostazioni del browser." : "Posizione non disponibile al momento."; navigator.geolocation.clearWatch(watchId); watchId = null; b.textContent = "Avvisami quando sono vicina"; }, {enableHighAccuracy:true, maximumAge:30000, timeout:30000});
+  b.textContent = "Spegni gli avvisi di vicinanza"; st.textContent = "Attivi: tieni l'app aperta. Quando sei a circa 150 m da un punto da storia, compare un avviso qui in alto.";
+});
+
+/* ---------- Navigazione ---------- */
+let navSec = null;
+function show(sec){
+  ["giorni","mappa","storie"].forEach(s => { $("#sec-"+s).hidden = s !== sec; });
+  let cur = null;
+  document.querySelectorAll("nav.bottom button").forEach(b => { if (b.dataset.sec === sec) { b.setAttribute("aria-current","page"); cur = b; } else b.removeAttribute("aria-current"); });
+  const th = document.querySelector(".navthumb");
+  if (cur) { th.style.setProperty("--nt", cur.dataset.tint); moveThumb(th, cur, navSec !== null && navSec !== sec); }
+  navSec = sec;
+  if (sec === "giorni") requestAnimationFrame(() => moveThumb(document.querySelector(".segthumb"), document.querySelectorAll("#daytabs button[data-day]")[curDay], false));
+  window.scrollTo(0,0);
+  if (sec === "mappa") { initMap(); setTimeout(() => { if (map) { map.invalidateSize(); applyFilter(); if (selected) map.setView(LL[POINTS[selected-1][2]], 15); } }, 200); }
+  const h = "#" + sec; if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h);
+}
+document.querySelector("nav.bottom").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.sec); });
+
+injectCustom(); renderFilters(); renderAll(); renderStories();
+const start = location.hash.slice(1);
+show(["giorni","mappa","storie"].includes(start) ? start : "giorni");
+setInterval(() => { if (!$("#sec-giorni").hidden) { renderNow(); renderDay(); } }, 60000);
+window.addEventListener("resize", () => {
+  const nb = document.querySelector('nav.bottom button[aria-current="page"]'); moveThumb(document.querySelector(".navthumb"), nb, false);
+  moveThumb(document.querySelector(".segthumb"), document.querySelectorAll("#daytabs button[data-day]")[curDay], false);
+});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => window.dispatchEvent(new Event("resize")));
+</script>
+</body>
+</html>
