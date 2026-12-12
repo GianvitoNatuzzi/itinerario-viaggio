@@ -867,7 +867,11 @@ function speakFrom(i){
   if (!synth) return;
   audioOn();
   P.gen++; const g = P.gen;
-  synth.cancel(); if (synth.paused) synth.resume();
+  /* fermare la voce e farla ripartire nello stesso istante sull'iPhone può far perdere la richiesta:
+     se stava parlando la fermo e aspetto un attimo, altrimenti parte subito */
+  const busy = synth.speaking || synth.pending;
+  if (busy) synth.cancel();
+  if (synth.paused) synth.resume();
   P.i = Math.max(0, Math.min(i, P.sents.length - 1)); P.state = "play"; P.t0 = 0; save();
   const go = (tries) => {
     if (g !== P.gen || P.state !== "play") return;
@@ -889,13 +893,16 @@ function speakFrom(i){
     };
     u.onerror = () => { if (mine()) interrupted(idx); };
     synth.speak(u);
-    /* a volte, subito dopo uno stop, il telefono ignora la richiesta: se la voce non parte, riprova */
+    /* se il telefono ha ignorato la richiesta (non parla e non ha niente in coda), la ripete.
+       Se sta già parlando ma non l'ha segnalato, non la interrompe. */
     setTimeout(() => {
       if (!mine() || P.state !== "play" || P.t0) return;
-      if (tries < 3) { P.utt = null; synth.cancel(); if (synth.paused) synth.resume(); setTimeout(() => go(tries + 1), 30); }
-    }, tries ? 900 : 450);
+      if (synth.speaking) { P.t0 = performance.now(); return; }
+      if (!synth.pending && tries < 2) { P.utt = null; go(tries + 1); }
+    }, 1000);
   };
-  go(0); gUI();
+  if (busy) setTimeout(() => go(0), 90); else go(0);
+  gUI();
 }
 function pauseP(){ if (P.state !== "play") return; P.gen++; P.state = "pause"; P.t0 = 0; if (synth) synth.cancel(); audioOff(); save(); gUI(); }
 function stopP(){ P.gen++; P.state = "stop"; P.i = 0; P.t0 = 0; P.minimized = false; if (synth) synth.cancel(); audioOff(); save(); gUI(); }
@@ -922,7 +929,9 @@ document.addEventListener("visibilitychange", () => {
 ["#gseek", "#mseek"].forEach(sel => {
   const el = $(sel);
   const done = () => { if (P.dragging !== sel) return; P.dragging = null; seekTo(+el.value / 1000); };
-  el.addEventListener("input", () => { P.dragging = sel; const f = +el.value / 1000; el.style.setProperty("--pct", (f*100).toFixed(1) + "%"); paintTimes(f * P.total); });
+  el.addEventListener("input", () => {
+    if (P.dragging !== sel && P.state === "play") { P.gen++; P.t0 = 0; if (synth) synth.cancel(); }
+    P.dragging = sel; const f = +el.value / 1000; el.style.setProperty("--pct", (f*100).toFixed(1) + "%"); paintTimes(f * P.total); });
   el.addEventListener("change", done);
   el.addEventListener("pointerup", () => setTimeout(done, 30));
   el.addEventListener("touchend", () => setTimeout(done, 30));
