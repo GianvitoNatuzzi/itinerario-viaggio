@@ -829,13 +829,30 @@ function gUI(){
   $("#mini").hidden = !show; document.body.classList.toggle("hasmini", !!show);
 }
 function tick(){ if (P.timer) return; P.timer = setInterval(() => { if (P.state === "play") gUI(); }, 250); }
+/* iPhone: la voce del telefono rispetta il tasto silenzioso. Un audio muto in loop
+   porta la sessione audio in modalità "riproduzione", come un'app di musica o podcast. */
+let keepAlive = null;
+function silentWav(){
+  const sr = 8000, n = sr, b = new ArrayBuffer(44 + n*2), v = new DataView(b);
+  const w = (o,t) => { for (let i = 0; i < t.length; i++) v.setUint8(o+i, t.charCodeAt(i)); };
+  w(0,"RIFF"); v.setUint32(4,36+n*2,true); w(8,"WAVE"); w(12,"fmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,"data"); v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b], { type:"audio/wav" }));
+}
+function audioOn(){
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch(e) {}
+  if (!keepAlive) { keepAlive = new Audio(silentWav()); keepAlive.loop = true; keepAlive.setAttribute("playsinline",""); }
+  const pr = keepAlive.play(); if (pr && pr.catch) pr.catch(() => {});
+}
+function audioOff(){ if (keepAlive) keepAlive.pause(); }
 function speakFrom(i){
   if (!synth) return;
+  audioOn();
   synth.cancel(); P.i = i; P.state = "play"; P.t0 = 0; tick();
   const key = P.key;
   const go = () => {
     if (P.state !== "play" || P.key !== key) return;
-    const s = P.sents[P.i]; if (!s) { P.state = "stop"; P.i = 0; P.minimized = false; gUI(); return; }
+    const s = P.sents[P.i]; if (!s) { P.state = "stop"; P.i = 0; P.minimized = false; audioOff(); gUI(); return; }
     const u = new SpeechSynthesisUtterance(s.t); P.utt = u;
     u.lang = "it-IT"; if (gVoice) u.voice = gVoice; u.rate = 0.9; u.pitch = 1;
     const idx = P.i;
@@ -853,8 +870,8 @@ function speakFrom(i){
   };
   setTimeout(go, 80); gUI();
 }
-function pauseP(){ if (P.state !== "play") return; P.state = "pause"; P.t0 = 0; if (synth) synth.cancel(); gUI(); }
-function stopP(){ P.state = "stop"; P.i = 0; P.t0 = 0; P.minimized = false; if (synth) synth.cancel(); gUI(); }
+function pauseP(){ if (P.state !== "play") return; P.state = "pause"; P.t0 = 0; if (synth) synth.cancel(); audioOff(); gUI(); }
+function stopP(){ P.state = "stop"; P.i = 0; P.t0 = 0; P.minimized = false; if (synth) synth.cancel(); audioOff(); gUI(); }
 function toggleP(){ if (!synth) { alert("Questo browser non può leggere ad alta voce: puoi leggere il racconto qui sotto."); return; } if (P.state === "play") pauseP(); else speakFrom(P.i); }
 function seekTo(frac){
   const target = frac * P.total; let i = 0;
