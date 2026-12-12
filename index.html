@@ -221,6 +221,7 @@ dialog .three{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 dialog .three > [hidden] + .bigbtn{grid-column:1/-1}
 dialog .bigbtn{--dc:var(--tint)}
 .chip.story{background:#EFE7FF;color:#4b2f8a}
+.chips.full .chip.story{padding:4px 8px;min-width:32px;justify-content:center}
 #guidedlg{max-height:calc(100% - 24px)}
 #guidedlg form{max-height:calc(100dvh - 40px);overflow:auto}
 #guidedlg .gbrief{font-size:16px;font-weight:600;line-height:1.4}
@@ -673,7 +674,7 @@ function rowHtml(d, raw, curKey){
         ? `<button class="chip move bolt" type="button" data-bolt="${esc(BOLT_ADDR[it.ll])}">${I.car}${esc(it.m)}</button>`
         : `<span class="chip move">${it.m.startsWith("Bolt") ? I.car : I.walk}${esc(it.m)}</span>`) : ""}
       <span class="brk"></span>
-      ${GUIDES[raw.id] ? `<button class="chip story" type="button" data-guide="${raw.id}">${I.head}Racconto</button>` : ""}
+      ${GUIDES[raw.id] ? `<button class="chip story" type="button" data-guide="${raw.id}" aria-label="Ascolta il racconto">${I.head}</button>` : ""}
       ${pt ? `<button class="chip map" type="button" data-pt="${pt}" data-day="${d.id}">${I.pin}Mappa</button>` : ""}
       ${(it.ll || it.q) ? `<a class="chip go" href="${dirUrl(it)}" target="_blank" rel="noopener">Indicazioni</a>` : ""}
       ${raw.menu ? `<a class="chip menu" href="${menuUrl(it, raw)}" target="_blank" rel="noopener">Menù</a>` : ""}
