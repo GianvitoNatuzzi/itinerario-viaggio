@@ -225,8 +225,9 @@ dialog .bigbtn{--dc:var(--tint)}
 .chips.full .chip.story{padding:4px 8px;min-width:32px;justify-content:center}
 #guidedlg{max-height:calc(100% - 24px)}
 #guidedlg form{max-height:calc(100dvh - 40px);overflow:auto}
-#guidedlg .ghead{display:flex;align-items:flex-start;gap:12px}
-#guidedlg .ghead h2{flex:1;min-width:0}
+#guidedlg .gtop{display:flex;align-items:flex-start;gap:12px}
+#guidedlg .gtop h2{flex:1;min-width:0}
+.gx:focus:not(:focus-visible){outline:none}
 .gx{flex:0 0 30px;width:30px;height:30px;margin-top:2px;border-radius:50%;border:0;padding:0;background:#ff3b30;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .gx svg{width:16px;height:16px}
 .gmore{background:var(--card);border-radius:16px;padding:0 6px}
@@ -380,7 +381,7 @@ section[hidden]{display:none}
 
 <dialog id="guidedlg" aria-labelledby="guidetitle">
   <form method="dialog">
-    <div class="ghead"><h2 id="guidetitle"></h2><button class="gx" type="submit" value="close" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+    <div class="gtop"><h2 id="guidetitle"></h2><button class="gx" type="submit" value="close" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
     <p class="gbrief" id="gbrief"></p>
     <div class="gplayer"><button class="bigbtn fill" type="button" id="gplay">▶︎ Ascolta</button><button class="bigbtn" type="button" id="grestart">↺ Da capo</button><span class="gp" id="gprog"></span></div>
     <details class="gmore" id="gmore"><summary>Scopri il testo</summary><div class="gtext" id="gtext"></div></details>
