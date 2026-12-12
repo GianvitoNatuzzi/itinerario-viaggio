@@ -225,6 +225,16 @@ dialog .bigbtn{--dc:var(--tint)}
 .chips.full .chip.story{padding:4px 8px;min-width:32px;justify-content:center}
 #guidedlg{max-height:calc(100% - 24px)}
 #guidedlg form{max-height:calc(100dvh - 40px);overflow:auto}
+#guidedlg .ghead{display:flex;align-items:flex-start;gap:12px}
+#guidedlg .ghead h2{flex:1;min-width:0}
+.gx{flex:0 0 30px;width:30px;height:30px;margin-top:2px;border-radius:50%;border:0;padding:0;background:#ff3b30;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.gx svg{width:16px;height:16px}
+.gmore{background:var(--card);border-radius:16px;padding:0 6px}
+.gmore summary{list-style:none;cursor:pointer;padding:13px 8px;font-size:16px;font-weight:600;color:var(--tint);display:flex;justify-content:space-between;align-items:center}
+.gmore summary::-webkit-details-marker{display:none}
+.gmore summary::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-4px 6px 0 0;transition:transform .2s}
+.gmore[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.gmore .gtext{padding:0 2px 6px}
 #guidedlg .gbrief{font-size:16px;font-weight:600;line-height:1.4}
 .gplayer{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:16px;padding:10px}
 .gplayer .bigbtn{flex:1}
@@ -370,14 +380,13 @@ section[hidden]{display:none}
 
 <dialog id="guidedlg" aria-labelledby="guidetitle">
   <form method="dialog">
-    <h2 id="guidetitle"></h2>
+    <div class="ghead"><h2 id="guidetitle"></h2><button class="gx" type="submit" value="close" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
     <p class="gbrief" id="gbrief"></p>
     <div class="gplayer"><button class="bigbtn fill" type="button" id="gplay">▶︎ Ascolta</button><button class="bigbtn" type="button" id="grestart">↺ Da capo</button><span class="gp" id="gprog"></span></div>
-    <div class="gtext" id="gtext"></div>
+    <details class="gmore" id="gmore"><summary>Scopri il testo</summary><div class="gtext" id="gtext"></div></details>
     <div class="ginfo" id="ginfo"></div>
     <a class="gsrc" id="gsrc" target="_blank" rel="noopener"></a>
     <p class="gvoice">La voce è quella del telefono. Per una voce più naturale, su iPhone scarica una voce italiana “Avanzata” o “Premium” in Impostazioni › Accessibilità › Contenuto letto › Voci › Italiano.</p>
-    <button class="bigbtn" type="submit" value="close" style="background:transparent;color:var(--sec)">Chiudi</button>
   </form>
 </dialog>
 <dialog id="attdlg" aria-labelledby="atttitle">
@@ -769,7 +778,7 @@ function gSpeak(){
   u.onend = () => { if (gState !== "play" || gKey !== key || gIdx !== idx) return; gIdx++; gMark(); setTimeout(() => { if (gState === "play" && gKey === key) gSpeak(); }, 550); };
   u.onerror = () => {};
   synth.speak(u);
-  const el = document.querySelectorAll("#gtext p")[gIdx]; if (el) el.scrollIntoView({ block:"nearest", behavior:"smooth" });
+  const el = document.querySelectorAll("#gtext p")[gIdx]; if (el && $("#gmore").open) el.scrollIntoView({ block:"nearest", behavior:"smooth" });
 }
 function gStop(){ gState = "stop"; gIdx = 0; if (synth) synth.cancel(); gMark(); }
 $("#gplay").addEventListener("click", () => {
@@ -788,6 +797,7 @@ function openGuide(id){
   const raw = DAYS.flatMap(d => d.items).find(it => it.id === id);
   $("#guidetitle").textContent = raw ? view(raw).n : "";
   $("#gbrief").textContent = k.brief;
+  $("#gmore").open = false;
   $("#gtext").innerHTML = k.story.map((t,i) => `<p data-i="${i}">${esc(t)}</p>`).join("");
   const info = [...(raw && raw.m ? ["Come arrivare: " + view(raw).m + "."] : []), ...k.info];
   $("#ginfo").innerHTML = info.length ? `<b>Da sapere</b>${info.map(esc).join("<br>")}` : ""; $("#ginfo").hidden = !info.length;
